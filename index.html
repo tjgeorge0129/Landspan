@@ -1533,10 +1533,7 @@ let DIST=null; // totals (in rungs) of today's other finished players
 async function loadDist(){try{if(!db)return null;const snap=await db.collection('plays').where('d','==',TODAY).get();const out=[];
  snap.docs.forEach(d=>{if(d.id===uid)return;const v=d.data();if(!v||!v.f||!Array.isArray(v.q)||!Array.isArray(v.a))return;let n=0;
   v.q.forEach((qid,i)=>{const q=QI[qid],nm=v.a[i];if(!q||typeof nm!=='string')return;const t=tiersFor(q).t[nm];if(t)n+=TIERS[t][1]});out.push(n)});return out}catch(e){return null}}
-function fakeDist(){const out=[];let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
- for(let i=0;i<400;i++){let n=0;for(let j=0;j<5;j++){const x=r();n+=x<.06?0:x<.42?1:x<.7?2:x<.88?3:x<.97?4:5}out.push(n)}return out}
-function drawDist(mine){const el=$('dist');let data=DIST,demo=false;
- if((!data||data.length<5)&&TESTMODE){data=fakeDist();demo=true}
+function drawDist(mine){const el=$('dist');let data=DIST;
  if(!data||data.length<5){el.innerHTML=`<div class="sec">Today\u2019s players</div><div class="pct dim">${data&&data.length?`Only ${data.length} other player${data.length===1?' has':'s have'} finished today.`:'You\u2019re one of the first to finish today.'} The ranking appears once 5 others have played.</div>`;return}
  const B=26,h=new Array(B).fill(0);data.forEach(n=>h[Math.max(0,Math.min(B-1,n))]++);
  const sm=h.map((_,i)=>{let s=0,w=0;for(let j=-2;j<=2;j++){const k=i+j;if(k<0||k>=B)continue;const g=Math.exp(-j*j/2);s+=h[k]*g;w+=g}return s/w});
@@ -1544,7 +1541,7 @@ function drawDist(mine){const el=$('dist');let data=DIST,demo=false;
  let d=`M0 ${H}`;sm.forEach((v,i)=>{d+=` L${x(i).toFixed(1)} ${y(v).toFixed(1)}`});d+=` L${W} ${H}Z`;
  const below=data.filter(n=>n<mine).length,pct=Math.round(100*below/data.length);
  const ticks=[0,5,10,15,20,25].map(i=>`<text x="${x(i)}" y="${H+14}" text-anchor="${i?i===25?'end':'middle':'start'}" font-size="9" fill="currentColor" opacity=".6">${i*PT}</text>`).join('');
- el.innerHTML=`<div class="sec">Today\u2019s players <i>${demo?'preview with made-up players (test runs only)':data.length+' finished'}</i></div>
+ el.innerHTML=`<div class="sec">Today\u2019s players <i>${data.length+' finished'}</i></div>
  <svg viewBox="0 -4 ${W} ${H+22}" role="img" aria-label="How today's scores are spread out"><defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--R)" stop-opacity=".7"/><stop offset="1" style="stop-color:var(--R)" stop-opacity=".08"/></linearGradient></defs>
  <path d="${d}" fill="url(#dg)" style="stroke:var(--R)" stroke-width="2" stroke-linejoin="round"/>
  <line x1="${x(mine)}" x2="${x(mine)}" y1="0" y2="${H}" style="stroke:var(--acc)" stroke-width="2.5"/><circle cx="${x(mine)}" cy="${y(sm[mine])}" r="5" style="fill:var(--acc)"/>
@@ -1588,17 +1585,17 @@ function renderDone(){mockLabel();
   const MW=+sv.dataset.mw,MH=+sv.dataset.mh,zw=MW>=1000&&MH<=500?320:MW*.55,zh=zw/2,vx=Math.max(0,Math.min(MW-zw,x-zw/2)),vy=Math.max(0,Math.min(MH-zh,y-zh/2));sv.setAttribute('viewBox',`${vx} ${vy} ${zw} ${zh}`)});
  const m=new Date(today);m.setHours(24,0,0,0);const hrs=Math.ceil((m-Date.now())/36e5);
  clearInterval(window.__cd);const cd=()=>{const ms=Math.max(0,m-Date.now()),h=Math.floor(ms/36e5),mi=Math.floor(ms/6e4)%60,se=Math.floor(ms/1e3)%60;
-  $('next').textContent=!LAUNCH?'Test runs don\u2019t count toward your streak or atlas.':(G.practice?'Replays don\u2019t count toward your streak or atlas. ':'')+`New questions in ${h}h ${String(mi).padStart(2,'0')}m ${String(se).padStart(2,'0')}s`};cd();window.__cd=setInterval(cd,1000);
+  $('next').textContent=!LAUNCH?'':(G.practice?'Replays don\u2019t count toward your streak or atlas. ':'')+`New questions in ${h}h ${String(mi).padStart(2,'0')}m ${String(se).padStart(2,'0')}s`};cd();window.__cd=setInterval(cd,1000);
  $('shareMsg').textContent='';
 }
 $('share').addEventListener('click',async()=>{
  const tot=totalOf(G),nm=LADDER[rungOf(tot)][0];
- const P=rungOf(tot)*PT;const txt=`Landspan ${G.label?'('+G.label+')':G.practice?'(practice)':'Day '+(DAYNO+1)}\n${G.res.map(r=>TIERS[r?r.tier:'X'][2]).join('')}\n${P} points · ${rankOf(P)[2]}\n${nm}, ${fmt(LADDER[rungOf(tot)][2])} sq mi`;
+ const P=rungOf(tot)*PT;const txt=`Landspan ${G.label?G.label:G.practice?'(practice)':'Day '+(DAYNO+1)}\n${G.res.map(r=>TIERS[r?r.tier:'X'][2]).join('')}\n${P} points · ${rankOf(P)[2]}\n${nm}, ${fmt(LADDER[rungOf(tot)][2])} sq mi`;
  try{await navigator.clipboard.writeText(txt);$('shareMsg').textContent='Copied. Paste it anywhere.'}catch(e){$('shareMsg').textContent=txt}
 });
 $('go').addEventListener('click',()=>start(false));
 $('prac').addEventListener('click',()=>start(true));
-function mockRun(){const n=mockN%AHEAD.length;mockN=n+1;localStorage.setItem('sqmi-mock',mockN);start(true,AHEAD[n],'test run, day '+(n+1))}
+function mockRun(){const n=mockN%AHEAD.length;mockN=n+1;localStorage.setItem('sqmi-mock',mockN);start(true,AHEAD[n],'Day '+(n+1))}
 function mockLabel(){const t='Test run: day '+((mockN%AHEAD.length)+1)+' of '+AHEAD.length;['mock','mock2'].forEach(id=>{const b=$(id);if(b){b.textContent=t;b.classList.toggle('hide',!TESTMODE)}})}
 $('mock').addEventListener('click',mockRun);$('mock2').addEventListener('click',mockRun);
 
