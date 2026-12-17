@@ -1667,7 +1667,7 @@ const RULES=[
  ['Spelling','If you\u2019re close to a right answer, we ask "Did you mean\u2026?" Press Guess to use it, or change what you typed. Exact Spelling mode turns this off.'],
  ['Wildlife','"In the wild" means wild populations living there today, not zoos or farms.'],
  ['History','For empire questions, a country counts if any of its land today was inside that empire.'],
- ['Rarity','Every question starts with a preset ranking of how well known each answer is. Once 10 people have played it, the ranking shifts toward what players actually answered. Each question has exactly one Legendary.'],
+ ['Rarity','Rarer answers score more. Each question has exactly one Legendary.'],
  ['Disagree?','On the results screen, tap "Should Something Else Count?" under a question and tell us which answer and why. We check every one.']];
 document.addEventListener('click',e=>{if(e.target.closest('[data-rules]'))openDlg(`<h2>What Counts</h2><ul class="rl">${RULES.map(([h,t])=>`<li><b>${h}.</b> ${esc(t)}</li>`).join('')}</ul>`)});
 // Answers on a world map, colored by tier
