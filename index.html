@@ -1683,8 +1683,8 @@ function renderAtlas(){
 // ---------- live answers (shared db). Works without it.
 // Inside Claude the game uses Claude's database. On the website (landspan site build) SB holds the Supabase
 // project URL and its public "publishable" key, and sbDb() offers the same few calls over Supabase's REST API.
-const SB=null;
-function sbDb(){const base=SB.url.replace(/\/+$/,'')+'/rest/v1/',H={apikey:SB.key,Authorization:'Bearer '+SB.key,'Content-Type':'application/json'};
+const SB={"url": "https://rlztsexhfxhczhkjxlqa.supabase.co", "key": "sb_publishable_vNYietadPJm5PPCbFIqhBA_em-Fp_q6"};
+function sbDb(){const base=SB.url.replace(/\/+$/,'')+'/rest/v1/',H={apikey:SB.key,'Content-Type':'application/json',...(SB.key.startsWith('eyJ')?{Authorization:'Bearer '+SB.key}:{})}; // new sb_publishable_ keys go only in apikey
  const doc=r=>({id:r.uid,exists:true,data:()=>({d:r.d,q:r.q,a:r.a,f:r.f})}),none={exists:false,data:()=>null};
  const call=async(p,o={})=>{const r=await fetch(base+p,{...o,headers:{...H,...(o.headers||{})}});if(!r.ok)throw new Error('db '+r.status);return o.method?null:r.json()};
  return{
