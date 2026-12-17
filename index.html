@@ -1721,6 +1721,17 @@ function pushAnswer(i,qid,name){
  wq=wq.then(()=>db.doc('plays/'+uid).set({d:TODAY,q:G.qs,a:answers})).catch(()=>{});
 }
 
+// Username filter (built by tools/namefilter.py; the database has the same rules in accounts.sql)
+const NAMEF=(()=>{const r=s=>s.replace(/[a-z]/g,c=>String.fromCharCode((c.charCodeAt(0)-97+13)%26+97));
+ const SUB=["nfubyr", "onyfnpx", "onfgneq", "ornare", "ovngpu", "ovgpu", "oybjwbo", "puvax", "phzfubg", "phag", "qvyqb", "sntbg", "spx", "sphx", "shpx", "shx", "unaqwbo", "urvyuvgyre", "uvgyre", "wvtnob", "wvm", "whatyrohal", "xlxr", "zbyrfg", "zbgures", "avt", "avtn", "avtre", "ahgfnpx", "cnrqb", "crqbcuvyr", "cravf", "cuhpx", "cbepuzbaxrl", "cbea", "chfl", "enturnq", "encvfg", "ergneq", "fpebghz", "fuvg", "fvrturvy", "fxnax", "fyhg", "grfgvpyr", "gbjryurnq", "genal", "gjng", "intvan", "jnax", "jrgonpx", "juvgrcbjre", "juber"].map(r),TOK=new Set(["nqzva", "nqzvavfgengbe", "nany", "naguebcvp", "nahf", "nefr", "nff", "obbo", "obbof", "pynhqr", "pyvg", "pbpx", "pbba", "phz", "qvpx", "qvpxf", "qlxr", "snt", "sntf", "tbbx", "ubr", "ubrf", "ubeal", "xvxr", "ynaqfcna", "zbq", "zbqrengbe", "zbqf", "anmv", "anmvf", "arteb", "ahyy", "bssvpvny", "bjare", "cnxv", "crqb", "cbbc", "cevpx", "encr", "encrq", "ebbg", "frk", "frkl", "fcvp", "fgnss", "fhccbeg", "flfgrz", "gvg", "gvgf", "haqrsvarq"].map(r));
+ const leet=(s,one)=>s.replace(/[01345789]/g,d=>({0:'o',1:one,3:'e',4:'a',5:'s',7:'t',8:'b',9:'g'})[d]);
+ const ALLOW=["fphagubecr", "fuvgnxr", "fuvgnxr", "gurencvfg", "gurencvfgf"].map(r);
+ return name=>{if(/1488/.test(name)||/k{3}/i.test(name))return false;const split=name.replace(/([a-z])([A-Z])/g,'$1_$2').toLowerCase();
+  for(const one of['i','l']){const v=leet(split,one),w=v.replace(/_/g,'').replace(/(.)\1+/g,'$1');let ww=w;for(const a of ALLOW)ww=ww.split(a).join('_');
+   if(SUB.some(x=>ww.includes(x)))return false;
+   for(let t of[...v.split('_'),v.replace(/_/g,'')]){t=t.replace(/(.)\1\1+/g,'$1$1');if(TOK.has(t))return false}}
+  return true}})();
+
 // ---------- accounts (website only): username + email + password through Supabase Auth.
 // Optional. Progress (the whole `store`) saves to the account and follows the player to any device.
 const ACCT=(()=>{if(!SB||!SB.url||!SB.key)return null;
@@ -1765,7 +1776,7 @@ const ACCT=(()=>{if(!SB||!SB.url||!SB.key)return null;
   if(/already registered|already exists/i.test(m))return'That email already has an account. Sign in instead.';
   if(/invalid login credentials/i.test(m))return'That email and password don\u2019t match.';
   if(/email not confirmed/i.test(m))return'Please confirm your email first: check your inbox for the link.';
-  if(/database error saving new user/i.test(m))return'That username was just taken. Try another.';
+  if(/database error saving new user/i.test(m))return'That username can\u2019t be used. Please pick another.';
   if(/password should be|weak password/i.test(m))return'Please choose a longer, harder-to-guess password.';
   if(/rate limit|too many/i.test(m))return'Too many tries. Please wait a minute and try again.';
   if(/failed to fetch|network/i.test(m))return'Can\u2019t reach the server. Check your connection.';
@@ -1779,6 +1790,7 @@ const ACCT=(()=>{if(!SB||!SB.url||!SB.key)return null;
   $('dlgb').querySelector('.atabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)open(b.dataset.tab)};
   $('af').onsubmit=async e=>{e.preventDefault();if(busy)return;const email=$('aE').value.trim(),pw=$('aP').value,un=tab==='in'?'':$('aU').value.trim();
    if(tab!=='in'&&!/^[A-Za-z0-9_]{3,20}$/.test(un))return say('Usernames are 3\u201320 letters, numbers or _.','bad');
+   if(tab!=='in'&&!NAMEF(un))return say('That username isn\u2019t allowed. Please pick another.','bad');
    if(!/^\S+@\S+\.\S+$/.test(email))return say('Please enter your email.','bad');
    if(pw.length<(tab==='in'?1:8))return say(tab==='in'?'Please enter your password.':'Passwords need at least 8 characters.','bad');
    if(tab!=='in'&&pw!==$('aP2').value)return say('The passwords don\u2019t match.','bad');
