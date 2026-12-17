@@ -126,9 +126,16 @@ form{display:flex;gap:8px}
 .route{position:relative;background:var(--sea2);border-radius:20px;overflow:hidden}.route .rsc{overflow-x:auto;scrollbar-width:thin}.route svg{display:block}.route .scl{position:absolute;left:16px;top:12px;font-size:11px;color:#cde6ef;text-align:center;pointer-events:none}.route .scl i{display:block;height:8px;border:1.5px solid #cde6ef;border-top:0;margin-top:2px}
 .flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px}.flags>div{text-align:center}.flags svg{display:block;width:100%;max-width:120px;height:70px;margin:0 auto}
 .flags b{display:block;font-family:Outfit,sans-serif;font-size:14px}.flags span{font-size:12px;color:var(--mute)}.flags .lock svg{opacity:.3}.flags .lock b{color:var(--mute)}
-.mos{background:var(--sea2);padding:14px;border-radius:16px;display:grid;gap:12px}.mos h4{margin:0 0 6px;font:600 12px Inter,sans-serif;letter-spacing:.06em;color:var(--mute)}
-.mos .sq{display:grid;grid-template-columns:repeat(auto-fill,minmax(18px,1fr));gap:4px}.mos i{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.09);cursor:pointer}.mos i:hover,.mos i.sel{outline:2px solid var(--land);outline-offset:1px}
-.mos i.tC{background:var(--C)}.mos i.tU{background:var(--U)}.mos i.tR{background:var(--R)}.mos i.tE{background:var(--E)}.mos i.tL{background:var(--L)}.legend span{color:var(--mute);opacity:1}
+.rfs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:10px}
+.rf{background:#fff;color:#10222c;border-radius:18px;overflow:hidden;box-shadow:0 8px 20px rgba(2,20,30,.3)}
+.rf .rfh{background:var(--tc);padding:9px 14px;display:flex;justify-content:space-between;gap:8px;font:800 12px Outfit,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.rf.tL .rfh{background:linear-gradient(120deg,#ffd24a,#ffb300 55%,#ffcf3f)}.rf.tE{--tc:var(--E)}.rf.tR{--tc:var(--R)}.rf.tL{--tc:var(--L)}
+.rf .rfb{padding:11px 14px 13px}.rfs .rf .nm{font:800 22px/1.1 Outfit,sans-serif;margin:0;color:#10222c;opacity:1;overflow-wrap:anywhere}
+.rf .ty{display:flex;align-items:center;gap:6px;font-size:13px;color:#5a7380;margin-top:4px}.rf .ty svg{width:15px;height:15px;flex:none}
+.rf .rq{font-size:13px;color:#33505e;margin:10px 0 0;padding-top:10px;border-top:1px solid #dbe7ec}.rf .rp{font-size:12px;color:#5a7380;margin-top:7px}.rf .rp b{color:#10222c}
+.rfe{background:var(--sea2);border-radius:16px;padding:18px;color:var(--mute);margin-top:10px}
+.rfmore{margin-top:12px}
+.legend span{color:var(--mute);opacity:1}
 .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .card .note{color:var(--cmute)}
 @media(min-width:761px){.map{position:sticky;top:16px}}
@@ -437,11 +444,9 @@ body.playing #chart{opacity:.5}
  <div id="arch" class="hide"><h3 class="h3">Past Days</h3><p>Replay any earlier day. Replays don't change your streak or atlas.</p><div class="archl" id="archl"></div></div>
  <h3 class="h3">Signal Flags <span>Earned by keeping a streak</span></h3>
  <div class="flags" id="badges"></div>
- <h3 class="h3">Passport <span id="ppCount"></span></h3>
- <p>Every country you give as an answer gets a stamp, colored by the rarest tier you've found it at. Try new ones to fill the book.</p>
- <div class="mos" id="pp"></div>
- <div class="legend" id="ppLeg"></div>
- <p class="note" id="ppPick" aria-live="polite">Tap a square to see its country.</p>
+ <h3 class="h3">Rare Finds <span id="rfCount"></span></h3>
+ <p>The answers almost nobody else thought of. Every Rare, Epic or Legendary answer lands here, rarest first.</p>
+ <div id="rfs"></div>
  <p class="note" id="liveNote">Rarity comes from a preset ranking of how well known each answer is. Once enough people have played a question, it shifts toward what players actually answered.</p>
 </section>
 </div>
@@ -1299,11 +1304,17 @@ const BADGES=[[3,'Day Tripper','🧭'],[7,'Explorer','🗺️'],[14,'Navigator',
 const isCountryQ=q=>q.u==='c';
 // Daily plays count. Test runs count too while TESTMODE is on, so they can be tried (TESTMODE is switched off at launch).
 const counts=()=>G&&(!G.practice||TESTMODE);
+// Rare Finds: every Rare, Epic or Legendary answer, kept per question and day (any answer type, not only countries)
+const fkey=f=>f.d+'|'+f.id;
+function addFind(st,f){st.finds=st.finds||[];const i=st.finds.findIndex(x=>fkey(x)===fkey(f));if(i<0)st.finds.push(f);else if(TIERS[f.t][1]>TIERS[st.finds[i].t][1])st.finds[i]=f}
+function backfillFinds(){const st=store.stats;if(st.findsInit)return;st.findsInit=1;
+ for(const[d,rec]of Object.entries(store.days||{})){(rec.res||[]).forEach((r,i)=>{const q=rec.qs&&QI[rec.qs[i]];if(q&&r&&r.name&&TIERS[r.tier]&&TIERS[r.tier][1]>=3)addFind(st,{a:r.name,u:q.u,q:q.q,id:q.id,t:r.tier,d,n:null,p:null})})}save()}
 function firsts(q,name,tier){const st=store.stats,out=[];if(!counts())return out;
  st.legends=st.legends||0;st.passport=st.passport||{};
  if(tier==='L'){if(!st.legends)out.push('First Legendary!');st.legends++}
- if(isCountryQ(q)){const p=st.passport[name];if(!p){out.push('New passport stamp');st.passport[name]={n:1,best:tier,d:TODAY}}
-  else{p.n++;if(TIERS[tier][1]>TIERS[p.best][1])p.best=tier}}
+ if(isCountryQ(q)){const p=st.passport[name];if(!p)st.passport[name]={n:1,best:tier,d:TODAY};else{p.n++;if(TIERS[tier][1]>TIERS[p.best][1])p.best=tier}}
+ if(TIERS[tier][1]>=3){const cnt=LIVE.counts[q.id]||{},pl=Object.values(cnt).reduce((a,b)=>a+b,0);
+  addFind(st,{a:name,u:q.u,q:q.q,id:q.id,t:tier,d:TODAY,n:LAUNCH&&DAYNO>=0&&!G.practice?DAYNO+1:null,p:pl>=10?Math.round(100*(cnt[name]||0)/pl):null});out.push('Added to Rare Finds')}
  save();return out}
 function setFact(k){const m=$('mfact');if(!k){m.classList.add('hide');return}const nx=LADDER[k+1];m.innerHTML=nx?`Next up: <b>${esc(nx[0])}</b> · ${PT} more points`:`<b>Top of the ladder.</b> Nothing on Earth is bigger.`;m.classList.remove('hide')}
 
@@ -1558,7 +1569,7 @@ function finish(){
  document.body.classList.remove('playing');
  clearInterval(tick);SFX.finish();
  {const m=G.modes||{},any=G.res.some(r=>r&&r.name);G.bonus=any?(m.spell?1:0)+(m.fast?1:0):0}const tot=totalOf(G),k=rungOf(tot),[nm]=LADDER[k];
- {const pp=store.stats.passport||{};G.ppNew=Object.keys(pp).filter(n=>pp[n].d===TODAY&&G.res.some(r=>r&&r.name===n)).length}
+ G.ppNew=G.res.filter(r=>r&&TIERS[r.tier]&&TIERS[r.tier][1]>=3).length;
  if(!G.practice&&!store.days[TODAY].done){
   const st=store.stats,y=new Date(today);y.setDate(y.getDate()-1);
   st.streak=st.last===dkey(y)?st.streak+1:1;st.maxStreak=Math.max(st.maxStreak,st.streak);st.last=TODAY;st.played++;
@@ -1600,8 +1611,8 @@ function renderDone(){mockLabel();
  const P=k*PT,rk=rankOf(P);countPts(P);
  const ZPL={'Microstate':'Microstates','Island nation':'Island nations','Regional power':'Regional powers','Great power':'Great powers','Superpower':'Superpowers'};
  $('dRank').innerHTML=`<b>${rk[2]==='Microstate'?'You stayed with the Microstates':'You reached the '+ZPL[rk[2]]}</b><span>${rk[3]}</span><small>See All Ranks ▸</small>`;
- {const st=store.stats,pp=Object.keys(st.passport||{}).length,nw=G.ppNew||0,bd=BADGES.filter(b=>st.maxStreak>=b[0]).length;
-  $('trio').innerHTML=`<div>${G.newBest?'<span class="new">New Best</span>':''}<b>🔥 ${st.streak}</b>Day Streak</div><div>${nw?`<span class="new">+${nw} New</span>`:''}<b>${pp} of ${CTRY.length}</b>Passport</div><div>${G.newBadge?`<span class="new">${esc(G.newBadge)}</span>`:''}<b>${bd} of ${BADGES.length}</b>Badges</div>`}
+ {const st=store.stats,pp=(st.finds||[]).length,nw=G.ppNew||0,bd=BADGES.filter(b=>st.maxStreak>=b[0]).length;
+  $('trio').innerHTML=`<div>${G.newBest?'<span class="new">New Best</span>':''}<b>🔥 ${st.streak}</b>Day Streak</div><div>${nw?`<span class="new">+${nw} New</span>`:''}<b>${pp}</b>Rare Finds</div><div>${G.newBadge?`<span class="new">${esc(G.newBadge)}</span>`:''}<b>${bd} of ${BADGES.length}</b>Badges</div>`}
  $('bands').innerHTML=RANKS.map(r=>`<li class="${r===rk?'me':''}"><b>${r[0]}–${r[1]}</b><span>${r[2]}. ${r[3]}</span></li>`).join('');
  $('climb').innerHTML=G.res.map(r=>{const t=r?r.tier||'X':'X',v=TIERS[t][1];return `<div><span class="v">${v?'+'+v*PT:'0'}</span><span class="bar t${t}" data-h="${v?v/5*100:3}"></span></div>`}).join('');
  $('climbl').innerHTML=G.res.map((r,i)=>`<span>Q${i+1}<br>${TIERS[r?r.tier||'X':'X'][0]}</span>`).join('');
@@ -1764,16 +1775,18 @@ function renderAtlas(){
  const FC=[['#ffc233','#10222c'],['#3ddc97','#fff'],['#4cc9f0','#ff6b4a'],['#b794ff','#ffc233'],['#ff6b4a','#fff'],['#f6e3b4','#0f5e7d']];
  const flag=i=>{const[a,b]=FC[i%6];return `<svg viewBox="0 0 120 70" aria-hidden="true"><path d="M18 4V70" stroke="#f6e3b4" stroke-width="3"/>${[`<rect x="20" y="8" width="80" height="54" fill="${a}"/><rect x="20" y="8" width="40" height="27" fill="${b}"/><rect x="60" y="35" width="40" height="27" fill="${b}"/>`,`<rect x="20" y="8" width="80" height="54" fill="${a}"/><rect x="45" y="22" width="30" height="26" fill="${b}"/>`,`<path d="M20 8H100L80 35 100 62H20Z" fill="${a}"/><rect x="20" y="26" width="60" height="18" fill="${b}"/>`,`<rect x="20" y="8" width="80" height="54" fill="${a}"/><path d="M20 8L100 62M100 8L20 62" stroke="${b}" stroke-width="10"/>`,`<path d="M20 8H100L20 62Z" fill="${a}"/><path d="M100 8V62H20Z" fill="${b}"/>`,`<rect x="20" y="8" width="80" height="54" fill="${a}"/><circle cx="60" cy="35" r="14" fill="${b}"/>`][i%6]}</svg>`};
  $('badges').innerHTML=BADGES.map(([n,nm],i)=>{const ok=s.maxStreak>=n;return `<div class="${ok?'':'lock'}">${flag(i)}<b>${nm}</b><span>${ok?'Earned':n+'-Day Streak'}</span></div>`}).join('');
- // passport, grouped by continent
- const pp=s.passport||{},CN={AF:'Africa',AS:'Asia',EU:'Europe',NA:'North America',SA:'South America',OC:'Oceania'},grp={};
- CTRY.forEach(c=>{const k=c.c[0]||'';(grp[k]=grp[k]||[]).push(c.n)});
- const n=Object.keys(pp).filter(k=>CTRY.some(c=>c.n===k)).length;
- $('ppCount').textContent=`· ${n} of ${CTRY.length} countries`;
- $('pp').innerHTML=Object.keys(grp).sort((a,b)=>(CN[a]||a).localeCompare(CN[b]||b)).map(k=>{const l=grp[k].sort((a,b)=>a.localeCompare(b)),g=l.filter(x=>pp[x]).length;
-  return `<div><h4>${esc(CN[k]||k)} · ${g} of ${l.length}</h4><div class="sq">${l.map(x=>`<i data-c="${esc(x)}"${pp[x]?` class="t${pp[x].best}" data-t="${pp[x].best}"`:''} title="${esc(x)}${pp[x]?' · '+TIERS[pp[x].best][0]:''}"></i>`).join('')}</div></div>`}).join('');
- $('ppLeg').innerHTML=['C','U','R','E','L'].map(t=>`<span><i class="t${t}"></i>${TIERS[t][0]}</span>`).join('')+'<span><i style="background:rgba(255,255,255,.12)"></i>Not Yet</span>';
+ // rare finds: one card per Rare+ answer, any answer type
+ backfillFinds();
+ const FI={c:['Country','<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>'],k:['Capital','<path d="M12 2l2.5 5 5.5.8-4 3.9 1 5.5L12 14.6 7 17.2l1-5.5-4-3.9 5.5-.8z"/><path d="M5 22h14"/>'],s:['US State','<path d="M4 5h9l2 3h5v11H4z"/>']};
+ const fl=[...(s.finds||[])].sort((a,b)=>TIERS[b.t][1]-TIERS[a.t][1]||(b.d||'').localeCompare(a.d||''));
+ $('rfCount').textContent=fl.length?`· ${fl.length} found`:'';
+ const fd=d=>{const x=new Date(d+'T12:00:00');return isNaN(x)?'':x.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+ const card=(f,i)=>{const ty=FI[f.u]||['Answer','<circle cx="12" cy="12" r="8"/>'];
+  return `<div class="rf t${f.t}"${i>=8?' hidden':''}><div class="rfh"><span>${TIERS[f.t][0]}</span><span>${f.n?'Day '+f.n:esc(fd(f.d))}</span></div><div class="rfb"><p class="nm">${esc(f.a)}</p><div class="ty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ty[1]}</svg>${ty[0]}</div><p class="rq">${esc(f.q||'')}</p>${f.p!=null?`<div class="rp">Only <b>${f.p<1?'<1':f.p}%</b> of players</div>`:''}</div></div>`};
+ $('rfs').innerHTML=fl.length?`<div class="rfs">${fl.map(card).join('')}</div>${fl.length>8?`<button class="btn ghost rfmore" type="button">Show All ${fl.length}</button>`:''}`
+  :`<div class="rfe">No Rare Finds yet. Give an answer most players won't think of and it lands here.</div>`;
 }
-$('pp').addEventListener('click',e=>{const i=e.target.closest('i[data-c]');if(!i)return;$('pp').querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));i.classList.add('sel');const t=i.dataset.t;$('ppPick').textContent=i.dataset.c+(t?` · stamped ${TIERS[t][0]}`:' · not stamped yet')});
+$('rfs').addEventListener('click',e=>{const b=e.target.closest('.rfmore');if(!b)return;$('rfs').querySelectorAll('.rf[hidden]').forEach(x=>x.hidden=false);b.remove()});
 
 // ---------- live answers (shared db). Works without it.
 // Inside Claude the game uses Claude's database. On the website (landspan site build) SB holds the Supabase
@@ -1829,6 +1842,7 @@ const ACCT=(()=>{if(!SB||!SB.url||!SB.key)return null;
   if((B.last||'')>(A.last||'')||B.last===A.last&&(B.streak||0)>(A.streak||0)){o.last=B.last;o.streak=B.streak}
   o.collected={...(B.collected||{})};for(const[k,n]of Object.entries(A.collected||{}))o.collected[k]=Math.max(n,o.collected[k]||0);
   o.passport={...(B.passport||{})};for(const[k,v]of Object.entries(A.passport||{})){const w=o.passport[k];const tv=x=>(TIERS[x]||[0,0])[1];o.passport[k]=w?{...w,n:Math.max(v.n||0,w.n||0),best:tv(v.best)>tv(w.best)?v.best:w.best,d:(v.d||'')&&(v.d<(w.d||'~'))?v.d:w.d||v.d}:v}
+  o.finds=[...(B.finds||[])];(A.finds||[]).forEach(f=>addFind(o,f));
   for(const[k,v]of Object.entries(B))if(!(k in o))o[k]=v;
   return out}
  async function pull(){const t=await token();if(!t)return null;const j=await req(`/rest/v1/saves?user_id=eq.${s.id}&select=data,updated_at`,{token:t});return j&&j[0]?j[0].data:null}
@@ -1856,7 +1870,7 @@ const ACCT=(()=>{if(!SB||!SB.url||!SB.key)return null;
   if(/failed to fetch|network/i.test(m))return'Can\u2019t reach the server. Check your connection.';
   return m};
  function open(tab){if(s)return openSignedIn();
-  openDlg(`<h2>Your Landspan account</h2><div class="sub">Save your streak, stats, badges and passport, and play on any device. You can always play without one.</div>
+  openDlg(`<h2>Your Landspan account</h2><div class="sub">Save your streak, stats, badges and Rare Finds, and play on any device. You can always play without one.</div>
   <div class="atabs" role="tablist"><button type="button" data-tab="up" class="${tab!=='in'?'on':''}">Create Account</button><button type="button" data-tab="in" class="${tab==='in'?'on':''}">Sign in</button></div>
   <form class="af" id="af" novalidate>${tab==='in'?'':field('aU','Username','text','autocomplete="username" maxlength="20" placeholder="3\u201320 letters, numbers or _"')}
   ${field('aE','Email','email','autocomplete="email" inputmode="email"')}${field('aP','Password','password',`autocomplete="${tab==='in'?'current-password':'new-password'}" minlength="8" placeholder="${tab==='in'?'':'At least 8 characters'}"`)}${tab==='in'?'':field('aP2','Confirm password','password','autocomplete="new-password" minlength="8" placeholder="Type it again"')}
@@ -1880,7 +1894,7 @@ const ACCT=(()=>{if(!SB||!SB.url||!SB.key)return null;
    lock(true);try{await req('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:{email}});say('If that email has an account, a reset link is on its way.','ok')}catch(err){say(nice(err),'bad')}lock(false)};
   setTimeout(()=>{const f=$(tab==='in'?'aE':'aU');if(f)f.focus()},50)}
  function openSignedIn(msg){openDlg(`<h2>Your Landspan account</h2><div class="acard"><b>${esc(s.username||'Player')}</b><div class="sub">${esc(s.email||'')}</div></div>
-  <div class="sub">Your streak, stats, badges and passport save to this account automatically. Sign in on any device to pick up where you left off.</div>
+  <div class="sub">Your streak, stats, badges and Rare Finds save to this account automatically. Sign in on any device to pick up where you left off.</div>
   <div class="aact"><button class="ghost small" type="button" id="aOut">Sign Out</button><button class="danger" type="button" id="aDel">Delete Account</button></div><div class="amsg ${msg?'ok':''}" id="amsg" role="status">${msg?esc(msg):''}</div>`);
   $('aOut').onclick=async()=>{lock(true);try{await push()}catch{}const t=s&&s.access_token;try{if(t)await req('/auth/v1/logout',{method:'POST',token:t})}catch{}
    keep(null);store={stats:{played:0,streak:0,maxStreak:0,last:null,best:0,collected:{}},days:{}};save();location.reload()};
