@@ -361,6 +361,24 @@ dialog#dlg::backdrop{background:rgba(3,20,28,.65)}
 .nextq{margin-top:12px}
 @media(prefers-reduced-motion:reduce){#shape{transition:none}#shape.reel,#shape.land,.map .tot b.pop,.hit.in,.stamp,.shake,.map.gold::after{animation:none}}
 .wrap{position:relative;z-index:1}
+.hr{display:flex;gap:10px;align-items:center}
+.menub{width:40px;height:40px;min-height:0;padding:0;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25)}.menub svg{width:22px;height:22px;stroke:#fff;stroke-width:2.2;stroke-linecap:round;fill:none}
+body.home .stage{display:none}body:not(.home) .launch{display:none}
+.launch{display:flex;flex-direction:column;align-items:center;gap:14px;margin:clamp(28px,6vh,64px) auto 0;max-width:560px;text-align:center}
+.lmeta{font:700 12px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.launch .lgo{width:100%;min-height:64px;font:800 clamp(20px,3vw,26px) Outfit,sans-serif;letter-spacing:.02em;border-radius:16px;box-shadow:0 8px 0 rgba(0,0,0,.22),0 14px 30px rgba(2,20,30,.35)}
+.launch .lgo.ghost{border-color:rgba(255,255,255,.5)}.launch .lgo.hide{display:none}
+.llinks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.llinks button{min-height:36px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;font:600 13px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.llinks button:hover,.llinks button[aria-expanded=true]{background:rgba(255,255,255,.18)}
+.launch .modes{margin:0;width:100%;text-align:left;background:var(--card);color:var(--cink);border:0}
+.drawer{position:fixed;inset:0;z-index:60;background:rgba(3,20,28,.6);opacity:0;pointer-events:none;transition:opacity .25s}
+.drawer.open{opacity:1;pointer-events:auto}
+.dwin{position:absolute;inset:0 auto 0 0;width:min(820px,100%);background:var(--sea);overflow-y:auto;padding:20px max(16px,3vw) 40px;transform:translateX(-102%);transition:transform .3s ease;box-shadow:12px 0 40px rgba(0,0,0,.35)}
+.drawer.open .dwin{transform:none}.drawer .band{margin-top:0;display:block!important}
+.dclose{position:sticky;top:0;float:right;z-index:2;width:40px;height:40px;min-height:0;padding:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);font-size:18px}
+body.dopen{overflow:hidden}
+@media(prefers-reduced-motion:reduce){.drawer,.dwin{transition:none}}
 #chart{position:absolute;left:0;top:0;width:100%;height:100vh;overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(#000 calc(100% - 240px),transparent);mask-image:linear-gradient(#000 calc(100% - 240px),transparent);transition:opacity .6s}
 #chart>svg{position:absolute;left:0;top:0}
 #chart .cg{stroke:var(--mute);stroke-opacity:.1;stroke-dasharray:2 6;fill:none}
@@ -374,11 +392,22 @@ body.playing #chart{opacity:.5}
 @media(prefers-reduced-motion:reduce){.chspin,.chrl,#ship .rk{animation:none}}
 </style>
 </head>
-<body>
+<body class="home">
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="chart" aria-hidden="true"><svg id="chsvg"></svg><div id="ship"><svg width="24" height="24" viewBox="-13 -13 26 26"><g class="rk"><path d="M-9 3H9L6 7H-6Z" fill="#10222c"/><path d="M1 -10V2H9Z" fill="#fff"/><path d="M-1 -8V2H-7Z" fill="#f6e3b4"/><path d="M1 -10l4 1.4-4 1.4z" fill="#ff6b4a"/></g></svg></div></div>
 <div class="wrap">
-<header><div class="hl"><button type="button" class="sndb" id="snd" aria-pressed="true" aria-label="Sound on (tap to mute)"></button><button type="button" class="acctb hide" id="acct">Sign in</button></div><h1 class="logo"><svg class="isle" viewBox="0 0 340 130" role="img" aria-label="Landspan"><path fill="#f6e3b4" d="M22 70c-8-14 4-30 22-33 10-2 14-14 30-16 14-2 20 8 34 5 16-4 22-16 44-15 18 1 22 12 38 11 14-1 22-10 40-6 20 4 22 18 38 20 18 2 34 6 38 22 4 15-8 22-6 34 2 12-10 22-30 21-16-1-22 8-40 8-18 0-24-9-42-7-20 2-26 12-46 10-18-2-22-11-38-10-16 1-26 7-40 1-14-6-12-16-26-20-12-4-24-12-16-25z"/><path class="coast" fill="none" stroke="#f6e3b4" stroke-width="2" stroke-dasharray="3 5" opacity=".55" d="M12 74c-8-18 8-40 34-44 12-2 18-16 36-18 16-2 22 8 36 4 18-5 24-17 46-16 20 1 24 12 40 11 16-1 24-11 44-7 22 4 24 18 40 21 22 4 38 10 42 28 4 18-8 26-6 38"/><text x="170" y="86" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="800" font-size="50" fill="#10222c" letter-spacing="-1">Landspan</text><g transform="translate(271 30)"><g class="pin"><path fill="#ff6b4a" d="M15 0C7 0 1 6 1 14c0 10 14 24 14 24s14-14 14-24C29 6 23 0 15 0z"/><circle cx="15" cy="14" r="5" fill="#fff"/></g></g></svg><span class="ldots" aria-hidden="true"><i style="--s:8px;background:var(--C);animation-delay:0.50s,2.40s"></i><i style="--s:12px;background:var(--U);animation-delay:0.62s,2.55s"></i><i style="--s:17px;background:var(--R);animation-delay:0.74s,2.70s"></i><i style="--s:23px;background:var(--E);animation-delay:0.86s,2.85s"></i><i style="--s:30px;background:var(--L);animation-delay:0.98s,3.00s"></i></span></h1><p class="tagl">The Daily Expansion</p><p class="summ"><span>5 Questions ·</span> <span>45 Seconds Each ·</span> <span>Rarer Answers Win More Land</span></p><div class="meta" id="meta"></div></header>
+<header><div class="hl"><button type="button" class="menub" id="menu" aria-label="Open Your Atlas" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="hr"><button type="button" class="acctb hide" id="acct">Sign in</button><button type="button" class="sndb" id="snd" aria-pressed="true" aria-label="Sound on (tap to mute)"></button></div></div><h1 class="logo"><svg class="isle" viewBox="0 0 340 130" role="img" aria-label="Landspan"><path fill="#f6e3b4" d="M22 70c-8-14 4-30 22-33 10-2 14-14 30-16 14-2 20 8 34 5 16-4 22-16 44-15 18 1 22 12 38 11 14-1 22-10 40-6 20 4 22 18 38 20 18 2 34 6 38 22 4 15-8 22-6 34 2 12-10 22-30 21-16-1-22 8-40 8-18 0-24-9-42-7-20 2-26 12-46 10-18-2-22-11-38-10-16 1-26 7-40 1-14-6-12-16-26-20-12-4-24-12-16-25z"/><path class="coast" fill="none" stroke="#f6e3b4" stroke-width="2" stroke-dasharray="3 5" opacity=".55" d="M12 74c-8-18 8-40 34-44 12-2 18-16 36-18 16-2 22 8 36 4 18-5 24-17 46-16 20 1 24 12 40 11 16-1 24-11 44-7 22 4 24 18 40 21 22 4 38 10 42 28 4 18-8 26-6 38"/><text x="170" y="86" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="800" font-size="50" fill="#10222c" letter-spacing="-1">Landspan</text><g transform="translate(271 30)"><g class="pin"><path fill="#ff6b4a" d="M15 0C7 0 1 6 1 14c0 10 14 24 14 24s14-14 14-24C29 6 23 0 15 0z"/><circle cx="15" cy="14" r="5" fill="#fff"/></g></g></svg><span class="ldots" aria-hidden="true"><i style="--s:8px;background:var(--C);animation-delay:0.50s,2.40s"></i><i style="--s:12px;background:var(--U);animation-delay:0.62s,2.55s"></i><i style="--s:17px;background:var(--R);animation-delay:0.74s,2.70s"></i><i style="--s:23px;background:var(--E);animation-delay:0.86s,2.85s"></i><i style="--s:30px;background:var(--L);animation-delay:0.98s,3.00s"></i></span></h1><p class="tagl">The Daily Expansion</p><p class="summ"><span>5 Questions ·</span> <span>45 Seconds Each ·</span> <span>Rarer Answers Win More Land</span></p><div class="meta" id="meta"></div></header>
+<div class="launch" id="launch">
+ <div class="lmeta" id="sDate"></div>
+ <button class="btn lgo" id="go">Start Expansion</button>
+ <button class="ghost mockb lgo" id="mock">Test Run</button>
+ <div class="llinks"><button type="button" id="howb">How to Play</button><button type="button" id="modeb" aria-expanded="false" aria-controls="modes">Harder Modes</button><button type="button" data-rules>What Counts?</button></div>
+ <div class="modes" id="modes" hidden>
+  <label><input type="checkbox" id="mSpell"> <b>Exact Spelling</b> No typo fixes and no "Did you mean". <em>+20 points</em></label>
+  <label><input type="checkbox" id="mFast"> <b>Fast Clock</b> 30 seconds a question instead of 45. <em>+20 points</em></label>
+  <p class="sub">Bonus points count when you get at least one answer right with the mode on for the whole day.</p>
+ </div>
+</div>
 <div class="stage">
  <div class="map" id="map">
   <svg viewBox="0 0 200 200" aria-hidden="true"><g class="grat" id="grat"></g><g transform="translate(20 2) scale(.8)"><path id="shape" d=""></path></g></svg>
@@ -389,19 +418,7 @@ body.playing #chart{opacity:.5}
   <div class="lab"><div><div class="cap" id="cap">Your Land Is As Big As</div><div class="cn" id="cn">Vatican City</div><div class="area" id="carea">0.17 sq mi</div></div><div class="tot"><b id="tot">0</b><span class="area">Square Miles Today</span></div></div>
  </div>
  <div class="card" id="panel">
-  <div id="vStart">
-   <div class="cat" id="sDate"></div>
-   <h2 class="qtext">Five Questions. Rarer Answers Win More Land.</h2>
-   <p class="sub">A daily geography game. Start as Vatican City and grow your way to Russia.</p>
-   <div class="tiers" id="tierKey"></div>
-   <details class="modes" id="modes"><summary>Harder Modes <span>· More Points</span></summary>
-    <label><input type="checkbox" id="mSpell"> <b>Exact Spelling</b> No typo fixes and no "Did you mean". <em>+20 points</em></label>
-    <label><input type="checkbox" id="mFast"> <b>Fast Clock</b> 30 seconds a question instead of 45. <em>+20 points</em></label>
-    <p class="sub">Bonus points count when you get at least one answer right with the mode on for the whole day.</p>
-   </details>
-   <div class="row"><button class="btn" id="go">Start Expansion</button><button class="ghost" type="button" data-rules>What Counts?</button></div>
-   <div class="row"><button class="ghost mockb" id="mock">Test Run</button></div>
-  </div>
+  <div id="vStart"></div>
   <div id="vPlay" class="hide">
    <div class="dots" id="dots"></div>
    <span class="cat" id="qcat"></span>
@@ -434,6 +451,7 @@ body.playing #chart{opacity:.5}
  </div>
 </div>
 
+<div class="drawer" id="drawer" aria-hidden="true"><div class="dwin" role="dialog" aria-modal="true" aria-label="Your Atlas"><button type="button" class="dclose" id="dclose" aria-label="Close">✕</button>
 <section class="band">
  <h2>Your Atlas</h2>
  <p>Your voyage from Vatican City to Russia. Each day you finish lands you on that country.</p>
@@ -448,6 +466,7 @@ body.playing #chart{opacity:.5}
  <p>The answers almost nobody else thought of. Every Rare, Epic or Legendary answer lands here, rarest first.</p>
  <div id="rfs"></div>
 </section>
+</div></div>
 </div>
 
 <dialog id="dlg"><div class="dlgc"><button class="x" type="button" aria-label="Close" id="dlgx">×</button><div id="dlgb"></div></div></dialog>
@@ -1445,8 +1464,14 @@ function clearFx(){const m=$('map');m.classList.remove('gold');m.querySelectorAl
 
 // ---------- views
 const views=['vStart','vPlay','vDone'];
-const show=v=>views.forEach(x=>$(x).classList.toggle('hide',x!==v));
-$('tierKey').innerHTML=['C','U','R','E','L'].map(t=>`<div class="t${t}"><b>${TIERS[t][0]}</b>+${rungs(TIERS[t][1])} pts</div>`).join('');
+const show=v=>{views.forEach(x=>$(x).classList.toggle('hide',x!==v));document.body.classList.toggle('home',v==='vStart')};
+$('howb').addEventListener('click',()=>openDlg(`<h2>How to Play</h2><div class="sub">A daily geography game. Five questions, 45 seconds each. Guess as often as you like until you're right. Everyone starts as Vatican City. Rarer answers win more land, and the rarest answer on all five makes you Russia.</div><div class="tiers">${['C','U','R','E','L'].map(t=>`<div class="t${t}"><b>${TIERS[t][0]}</b>+${rungs(TIERS[t][1])} pts</div>`).join('')}</div>`));
+$('modeb').addEventListener('click',()=>{const m=$('modes'),o=m.hidden;m.hidden=!o;$('modeb').setAttribute('aria-expanded',o)});
+// Your Atlas lives in a drawer behind the menu button
+function drawer(open){const d=$('drawer');d.classList.toggle('open',open);d.setAttribute('aria-hidden',!open);document.body.classList.toggle('dopen',open);$('menu').setAttribute('aria-expanded',open);if(open){renderAtlas();setTimeout(()=>$('dclose').focus(),50)}else $('menu').focus()}
+$('menu').addEventListener('click',()=>drawer(true));$('dclose').addEventListener('click',()=>drawer(false));
+$('drawer').addEventListener('click',e=>{if(e.target.id==='drawer')drawer(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))drawer(false)});
 const prettyDate=d=>d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
 $('sDate').textContent=prettyDate(today);
 
@@ -1958,7 +1983,7 @@ function layout(){
  const st=document.querySelector('.stage'),lg=document.querySelector('.isle');if(!st||!lg)return;
  const S=pg(st.getBoundingClientRect()),L=pg(lg.getBoundingClientRect());
  W=document.documentElement.clientWidth;H=Math.round(Math.max(innerHeight,S.t+innerHeight*.55));wide=W>=900;
- const sel=wide?'.hl button:not(.hide),.isle,.ldots,.tagl,.summ,#meta,.stage>*,.band':'.hl button:not(.hide),.stage>*,.band';
+ const sel=wide?'.hl button:not(.hide),.isle,.ldots,.tagl,.summ,#meta,.stage>*,.launch>*':'.hl button:not(.hide),.stage>*,.launch>*';
  obs=[...document.querySelectorAll(sel)].map(e=>pg(e.getBoundingClientRect())).filter(r=>r.r>r.l);
  const k=[W,H,Math.round(L.l),Math.round(L.t)].join();if(k===key||(key&&document.body.classList.contains('playing')&&W+''===key.split(',')[0]))return;key=k;
  CH.style.height=H+'px';SV.setAttribute('width',W);SV.setAttribute('height',H);
