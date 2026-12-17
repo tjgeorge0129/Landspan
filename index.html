@@ -2030,28 +2030,35 @@ return `<g class="chspin" style="transform-origin:${c.x}px ${c.y}px"><circle cx=
 function layout(){
  const st=document.querySelector('.stage'),lg=document.querySelector('.isle');if(!st||!lg)return;
  const S=pg(st.getBoundingClientRect()),L=pg(lg.getBoundingClientRect());
- W=document.documentElement.clientWidth;H=Math.round(Math.max(innerHeight,S.t+innerHeight*.55));wide=W>=900;
+ W=document.documentElement.clientWidth;const V=Math.round(Math.max(innerHeight,S.t+innerHeight*.55)),wb=document.querySelector('.wrap');H=Math.max(V,Math.round((wb?wb.getBoundingClientRect().bottom+scrollY:0)+40));wide=W>=900;
  const sel=wide?'.hl button:not(.hide),.isle,.ldots,.tagl,.summ,#meta,.stage>*,.launch>*':'.hl button:not(.hide),.stage>*,.launch>*';
  obs=[...document.querySelectorAll(sel)].map(e=>pg(e.getBoundingClientRect())).filter(r=>r.r>r.l);
  const k=[W,H,Math.round(L.l),Math.round(L.t)].join();if(k===key||(key&&document.body.classList.contains('playing')&&W+''===key.split(',')[0]))return;key=k;
  CH.style.height=H+'px';SV.setAttribute('width',W);SV.setAttribute('height',H);
- const s=Math.min(2.6,Math.max(1.2,H*.5/270));
+ const s=Math.min(2.6,Math.max(1.2,V*.5/270));
  rose=wide?{x:Math.max(55*s+110,L.l-180),y:(L.t+L.b)/2+30,R:46}:{x:W/2,y:S.t+120,R:0};
  const rc=wide?rose:{x:W/2,y:S.t+60};
  let g='';for(let i=0;i<W;i+=65)g+=`<path class="cg" d="M${i} 0V${H}"/>`;for(let j=32;j<H;j+=65)g+=`<path class="cg" d="M0 ${j}H${W}"/>`;
  const D=Math.hypot(W,H)*1.5;let rl='<g class="chrl">';for(let i=0;i<32;i++){const a=i/32*2*Math.PI,c=['#f6e3b4','#ff6b4a','#4cc9f0','#f6e3b4'][i%4];rl+=`<path d="M${rc.x} ${rc.y}L${rc.x+D*Math.cos(a)} ${rc.y+D*Math.sin(a)}" stroke="${c}" stroke-opacity="${i%4==1?.2:.14}" stroke-width="${i%2?1:1.3}"/>`}rl+='</g>';
  const r=rnd(W*7+3);let hx='';for(let i=0;i<Math.round(W*H/26000);i++){const a=r()*W,b=r()*H;hx+=`<path class="hx" d="M${a} ${b}q4 -4 8 0q4 4 8 0"/>`}
  coasts=[];let cs='';
- if(wide){const mats=[[0,H*.14-330*s],[W-390*s,H*.24-400*s]];[CL,CR].forEach((d,i)=>{const [ox,oy]=mats[i],m=`translate(${ox} ${oy}) scale(${s})`;
-  cs+=`<clipPath id="chc${i}"><path d="${d}" transform="${m}"/></clipPath>
-<path d="${d}" transform="${m}" fill="none" stroke="#4cc9f0" stroke-opacity=".22" stroke-width="30" filter="url(#chbl)"/>
-<path d="${d}" transform="${m}" fill="none" stroke="#9fe3f5" stroke-opacity=".22" stroke-width="9"/>
-<path class="surf" d="${d}" transform="${m}" fill="none" stroke="#fff" stroke-width="5.5" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>
-<path d="${d}" transform="translate(${ox+(i?-3:3)*s} ${oy+5*s}) scale(${s})" fill="#04202d" opacity=".35"/>
-<g clip-path="url(#chc${i})"><path d="${d}" transform="${m}" fill="#6fae6e"/><path d="${d}" transform="${m}" fill="none" stroke="#8cc47d" stroke-width="40"/><path d="${d}" transform="${m}" fill="none" stroke="#d9c288" stroke-width="19"/><path d="${d}" transform="${m}" fill="none" stroke="#f6e3b4" stroke-width="17"/><path d="${d}" transform="${m}" fill="none" stroke="#fff8e6" stroke-width="3"/></g>
-<g transform="${m}">${DECO[i]}</g>
-<path d="${d}" transform="translate(${ox+(i?-11:11)*s} ${oy}) scale(${s})" fill="none" stroke="#f6e3b4" stroke-opacity=".3" stroke-dasharray="2 5" vector-effect="non-scaling-stroke"/>`;
-  const p=new Path2D();p.addPath(new Path2D(d),new DOMMatrix().translate(ox,oy).scale(s));coasts.push(p)})}
+ if(wide){
+  // islands down both sides for the whole page: the first pair sits by the logo, then more alternate down the page
+  const SHP=[{d:CL,deco:DECO[0],cy:429,x0:0},{d:CR,deco:DECO[1],cy:501,x0:390}],step=Math.max(V*1.05,620),
+   lc=V*.14-330*s+429*s,rc=V*.24-400*s+501*s;let n=0;
+  const put=(shp,left,cyS)=>{const mir=(shp.x0===0)!==left,a=mir?-s:s,side=left?1:-1;
+   const e=left?(mir?shp.x0*s:0):(mir?W:W-390*s),f=cyS-shp.cy*s,M=`matrix(${a} 0 0 ${s} ${e} ${f})`,d=shp.d,deco=shp.deco;
+   cs+=`<clipPath id="chc${n}"><path d="${d}" transform="${M}"/></clipPath>
+<path d="${d}" transform="${M}" fill="none" stroke="#4cc9f0" stroke-opacity=".22" stroke-width="30" filter="url(#chbl)"/>
+<path d="${d}" transform="${M}" fill="none" stroke="#9fe3f5" stroke-opacity=".22" stroke-width="9"/>
+<path class="surf" d="${d}" transform="${M}" fill="none" stroke="#fff" stroke-width="5.5" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>
+<path d="${d}" transform="matrix(${a} 0 0 ${s} ${e+side*3*s} ${f+5*s})" fill="#04202d" opacity=".35"/>
+<g clip-path="url(#chc${n})"><path d="${d}" transform="${M}" fill="#6fae6e"/><path d="${d}" transform="${M}" fill="none" stroke="#8cc47d" stroke-width="40"/><path d="${d}" transform="${M}" fill="none" stroke="#d9c288" stroke-width="19"/><path d="${d}" transform="${M}" fill="none" stroke="#f6e3b4" stroke-width="17"/><path d="${d}" transform="${M}" fill="none" stroke="#fff8e6" stroke-width="3"/></g>
+<g transform="${M}">${deco}</g>
+<path d="${d}" transform="matrix(${a} 0 0 ${s} ${e+side*11*s} ${f})" fill="none" stroke="#f6e3b4" stroke-opacity=".3" stroke-dasharray="2 5" vector-effect="non-scaling-stroke"/>`;
+   const p=new Path2D();p.addPath(new Path2D(d),new DOMMatrix([a,0,0,s,e,f]));coasts.push(p);n++};
+  for(let k=0;;k++){const yl=lc+k*step,yr=rc+k*step;if(yl>H+150&&yr>H+150)break;
+   if(yl<H+150)put(SHP[k%2],true,yl);if(yr<H+150)put(SHP[(k+1)%2],false,yr)}}
  SV.innerHTML='<defs><filter id="chbl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter><filter id="chbl2"><feGaussianBlur stdDeviation="2.5"/></filter></defs>'+g+rl+hx+cs+(wide?roseSVG(rose,rose.R):'');
 }
 const lim=()=>Math.min(H-180,(document.querySelector('.stage')?.getBoundingClientRect().bottom||0)+scrollY+(wide?260:0));
