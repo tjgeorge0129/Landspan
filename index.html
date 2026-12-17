@@ -125,6 +125,23 @@ form{display:flex;gap:8px}
 .mchip{min-height:30px;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--line);color:var(--cink);border:1px solid transparent}
 .mchip.me{border-color:var(--cink)}
 .mchip.on{background:var(--cink);color:var(--card)}
+
+.acctb{min-height:36px;padding:0 14px;border-radius:99px;font-size:14px;font-weight:700;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.acctb.in{background:var(--land);color:#10222c;border-color:transparent}
+.af{display:grid;gap:10px;margin-top:6px}
+.af label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--cmute)}
+.af input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--cink)}
+.af .btn{width:100%}
+.atabs{display:flex;gap:6px;margin:4px 0 6px}
+.atabs button{flex:1;min-height:38px;border-radius:99px;background:var(--line);color:var(--cink);font-weight:700;border:0}
+.atabs button.on{background:var(--cink);color:var(--card)}
+.amsg{min-height:20px;font-size:14px;color:var(--cmute)}.amsg.bad{color:#d6402b}.amsg.ok{color:#18915e}
+.alink{background:none;border:0;padding:0;min-height:0;color:var(--acc);font-weight:600;font-size:14px;cursor:pointer;justify-self:start}
+.acard{background:var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
+.acard b{font-size:18px}
+.aact{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.danger{background:none;border:1px solid #d6402b;color:#d6402b;min-height:38px;padding:0 14px;border-radius:99px;font-weight:700}
+.savecta{display:block;margin:10px auto 0;background:none;border:0;color:var(--acc);font-weight:700;font-size:14px;min-height:32px;cursor:pointer}
 /* Legendary cards on the results screen */
 .lgot{font-style:normal;text-transform:none;letter-spacing:0;font-weight:600;color:var(--cink)}
 .res .lcard{list-style:none;border:0;padding:0;margin:0 0 14px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1.5px rgba(245,180,0,.55),0 6px 18px rgba(120,80,0,.12);overflow:hidden;opacity:0;transform:translateY(10px);animation:lcin .45s cubic-bezier(.2,1.2,.4,1) forwards;animation-delay:var(--d)}
@@ -312,7 +329,7 @@ dialog#dlg::backdrop{background:rgba(3,20,28,.65)}
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="wrap">
-<header><div class="hl"><h1>Landspan</h1><button type="button" class="sndb" id="snd" aria-pressed="true" aria-label="Sound on (tap to mute)"></button></div><div class="meta" id="meta">Daily geography trivia</div></header>
+<header><div class="hl"><h1>Landspan</h1><button type="button" class="sndb" id="snd" aria-pressed="true" aria-label="Sound on (tap to mute)"></button><button type="button" class="acctb hide" id="acct">Sign in</button></div><div class="meta" id="meta">Daily geography trivia</div></header>
 <div class="stage">
  <div class="map" id="map">
   <svg viewBox="0 0 200 200" aria-hidden="true"><g class="grat" id="grat"></g><g transform="translate(20 2) scale(.8)"><path id="shape" d=""></path></g></svg>
@@ -363,6 +380,7 @@ dialog#dlg::backdrop{background:rgba(3,20,28,.65)}
    <div class="sec" id="legh">Today's Legendaries</div>
    <ul class="res" id="res"></ul>
    <div class="note" id="next"></div>
+   <button type="button" class="savecta hide" id="saveCta">Save your streak and stats to an account ▸</button>
   </div>
  </div>
 </div>
@@ -1208,7 +1226,7 @@ function practiceSet(){const a=PAST.slice(),r=rng(Date.now()%1e9);for(let i=a.le
 const LS='sqmi-v4'; // v3: rung scoring
 let store={stats:{played:0,streak:0,maxStreak:0,last:null,best:0,collected:{}},days:{}};
 try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.stats)store=s}catch(e){}
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}if(window.__acct)__acct.queue()};
 
 // game state
 let G=null; // {day, practice, qs:[ids], i, res:[{name,tier,pts,fixed}|null], deadline}
@@ -1651,6 +1669,7 @@ async function sendDispute(i,ans,why){const q=QI[G.qs[i]];
  const ref=db.doc('disputes/'+uid);let items=[];try{const sn=await ref.get();if(sn.exists&&Array.isArray(sn.data().items))items=sn.data().items.slice(-40)}catch(e){}
  items.push({d:TODAY,qid:q.id,q:q.q,ans:String(ans).slice(0,80),why:String(why).slice(0,500),you:G.res[i]&&G.res[i].name||null,at:Date.now()});
  await ref.set({items})}
+$('saveCta').onclick=()=>window.__acct&&__acct.open();
 $('res').addEventListener('click',e=>{const m=e.target.closest('[data-map]');if(m){answersMap(+m.dataset.map,m.dataset.go);return}
  const b=e.target.closest('[data-dsp]');if(!b)return;const i=+b.dataset.dsp,box=$('dsp'+i);
  if(!box.classList.contains('hide')){box.classList.add('hide');return}
@@ -1699,6 +1718,95 @@ function pushAnswer(i,qid,name){
  const rec=store.days[TODAY];const answers=rec.res.map(r=>r&&r.name||null);
  wq=wq.then(()=>db.doc('plays/'+uid).set({d:TODAY,q:G.qs,a:answers})).catch(()=>{});
 }
+
+// ---------- accounts (website only): username + email + password through Supabase Auth.
+// Optional. Progress (the whole `store`) saves to the account and follows the player to any device.
+const ACCT=(()=>{if(!SB||!SB.url||!SB.key)return null;
+ const base=SB.url.replace(/\/+$/,''),K='sqmi-auth';let s=null,pushT=null,busy=false,lastSaved=null;
+ try{s=JSON.parse(localStorage.getItem(K))}catch{}
+ const keep=x=>{s=x;try{x?localStorage.setItem(K,JSON.stringify(x)):localStorage.removeItem(K)}catch{}draw()};
+ const req=async(path,{method='GET',body,token,headers={}}={})=>{const r=await fetch(base+path,{method,keepalive:method!=='GET',headers:{apikey:SB.key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...headers},body:body?JSON.stringify(body):undefined});
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}
+  if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('Error '+r.status));e.status=r.status;e.code=j&&(j.error_code||j.code);throw e}return j};
+ const sess=(j,username)=>({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+(j.expires_in||3600)*1000,id:j.user.id,email:j.user.email,username:username||(j.user.user_metadata&&j.user.user_metadata.username)||''});
+ async function token(){if(!s)return null;if(Date.now()<s.expires_at-60000)return s.access_token;
+  try{const j=await req('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:s.refresh_token}});keep(sess(j,s.username));return s.access_token}
+  catch(e){if(e.status===400||e.status===401)keep(null);return null}}
+ // ---- progress: merge two saves so nothing is lost when a player has played on two devices
+ function merge(a,b){if(!b||!b.stats)return a;if(!a||!a.stats||!a.stats.played&&!Object.keys(a.days||{}).length)return b;
+  const out={...a,stats:{...a.stats},days:{...(b.days||{}),...(a.days||{})}};
+  for(const[d,v]of Object.entries(b.days||{})){const w=a.days&&a.days[d];if(w&&!w.done&&(v.done||(v.res||[]).filter(Boolean).length>(w.res||[]).filter(Boolean).length))out.days[d]=v}
+  const A=a.stats,B=b.stats,o=out.stats;
+  for(const k of['played','maxStreak','best','legends'])o[k]=Math.max(A[k]||0,B[k]||0);
+  o.played=Math.max(o.played,Object.values(out.days).filter(d=>d&&d.done).length); // every finished day on either device counts
+  if((B.last||'')>(A.last||'')||B.last===A.last&&(B.streak||0)>(A.streak||0)){o.last=B.last;o.streak=B.streak}
+  o.collected={...(B.collected||{})};for(const[k,n]of Object.entries(A.collected||{}))o.collected[k]=Math.max(n,o.collected[k]||0);
+  o.passport={...(B.passport||{})};for(const[k,v]of Object.entries(A.passport||{})){const w=o.passport[k];const tv=x=>(TIERS[x]||[0,0])[1];o.passport[k]=w?{...w,n:Math.max(v.n||0,w.n||0),best:tv(v.best)>tv(w.best)?v.best:w.best,d:(v.d||'')&&(v.d<(w.d||'~'))?v.d:w.d||v.d}:v}
+  for(const[k,v]of Object.entries(B))if(!(k in o))o[k]=v;
+  return out}
+ async function pull(){const t=await token();if(!t)return null;const j=await req(`/rest/v1/saves?user_id=eq.${s.id}&select=data,updated_at`,{token:t});return j&&j[0]?j[0].data:null}
+ async function push(){clearTimeout(pushT);pushT=null;const t=await token();if(!t)return;
+  await req('/rest/v1/saves?on_conflict=user_id',{method:'POST',token:t,headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:{user_id:s.id,data:store,updated_at:new Date().toISOString()}});lastSaved=new Date()}
+ async function sync(){try{const cloud=await pull();const before=JSON.stringify(store);store=merge(store,cloud);save();await push();
+  if(JSON.stringify(store)!==before){renderAtlas();if(!G&&!$('vStart').classList.contains('hide')&&store.days[TODAY]&&store.days[TODAY].done)location.reload()}}catch(e){}}
+ // ---- header button and dialog
+ function draw(){const b=$('acct');b.classList.remove('hide');b.classList.toggle('in',!!s);b.textContent=s?(s.username||'Account'):'Sign in';
+  b.setAttribute('aria-label',s?`Account: ${s.username}`:'Sign in or create an account');const c=$('saveCta');if(c)c.classList.toggle('hide',!!s)}
+ const field=(id,label,type,extra='')=>`<label>${label}<input id="${id}" type="${type}" ${extra}></label>`;
+ const say=(m,cls='')=>{const el=$('amsg');if(el){el.textContent=m;el.className='amsg '+cls}};
+ const lock=on=>{busy=on;$('dlgb').querySelectorAll('button,input').forEach(x=>x.disabled=on)};
+ const nice=e=>{const m=String(e.message||e);
+  if(/already registered|already exists/i.test(m))return'That email already has an account. Sign in instead.';
+  if(/invalid login credentials/i.test(m))return'That email and password don\u2019t match.';
+  if(/email not confirmed/i.test(m))return'Please confirm your email first: check your inbox for the link.';
+  if(/database error saving new user/i.test(m))return'That username was just taken. Try another.';
+  if(/password should be|weak password/i.test(m))return'Please choose a longer, harder-to-guess password.';
+  if(/rate limit|too many/i.test(m))return'Too many tries. Please wait a minute and try again.';
+  if(/failed to fetch|network/i.test(m))return'Can\u2019t reach the server. Check your connection.';
+  return m};
+ function open(tab){if(s)return openSignedIn();
+  openDlg(`<h2>Your Landspan account</h2><div class="sub">Save your streak, stats, badges and passport, and play on any device. You can always play without one.</div>
+  <div class="atabs" role="tablist"><button type="button" data-tab="up" class="${tab!=='in'?'on':''}">Create account</button><button type="button" data-tab="in" class="${tab==='in'?'on':''}">Sign in</button></div>
+  <form class="af" id="af" novalidate>${tab==='in'?'':field('aU','Username','text','autocomplete="username" maxlength="20" placeholder="3\u201320 letters, numbers or _"')}
+  ${field('aE','Email','email','autocomplete="email" inputmode="email"')}${field('aP','Password','password',`autocomplete="${tab==='in'?'current-password':'new-password'}" minlength="8" placeholder="${tab==='in'?'':'At least 8 characters'}"`)}
+  <button class="btn" type="submit">${tab==='in'?'Sign in':'Create account'}</button>${tab==='in'?'<button type="button" class="alink" id="aForgot">Forgot password?</button>':''}<div class="amsg" id="amsg" role="status"></div></form>`);
+  $('dlgb').querySelector('.atabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)open(b.dataset.tab)};
+  $('af').onsubmit=async e=>{e.preventDefault();if(busy)return;const email=$('aE').value.trim(),pw=$('aP').value,un=tab==='in'?'':$('aU').value.trim();
+   if(tab!=='in'&&!/^[A-Za-z0-9_]{3,20}$/.test(un))return say('Usernames are 3\u201320 letters, numbers or _.','bad');
+   if(!/^\S+@\S+\.\S+$/.test(email))return say('Please enter your email.','bad');
+   if(pw.length<(tab==='in'?1:8))return say(tab==='in'?'Please enter your password.':'Passwords need at least 8 characters.','bad');
+   lock(true);say(tab==='in'?'Signing in\u2026':'Creating your account\u2026');
+   try{if(tab==='in'){const j=await req('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password:pw}});keep(sess(j));if(!s.username)try{const p=await req(`/rest/v1/profiles?id=eq.${s.id}&select=username`,{token:s.access_token});if(p[0])keep({...s,username:p[0].username})}catch{}}
+    else{const free=await req('/rest/v1/rpc/username_available',{method:'POST',body:{name:un}});if(free===false){lock(false);return say('That username is taken. Try another.','bad')}
+     const j=await req('/auth/v1/signup',{method:'POST',body:{email,password:pw,data:{username:un}}});
+     if(!j.access_token){lock(false);openDlg(`<h2>Check your email</h2><div class="sub">We sent a link to <b>${esc(email)}</b>. Tap it to finish creating your account, then sign in here.</div>`);return}
+     keep(sess(j,un))}
+    await sync();SFX.stamp();lock(false);openSignedIn(tab==='in'?'Signed in. Your progress is synced.':'Account created. Your progress now saves to it.')}
+   catch(err){lock(false);say(nice(err),'bad')}};
+  const fg=$('aForgot');if(fg)fg.onclick=async()=>{const email=$('aE').value.trim();if(!/^\S+@\S+\.\S+$/.test(email))return say('Type your email above first.','bad');
+   lock(true);try{await req('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:{email}});say('If that email has an account, a reset link is on its way.','ok')}catch(err){say(nice(err),'bad')}lock(false)};
+  setTimeout(()=>{const f=$(tab==='in'?'aE':'aU');if(f)f.focus()},50)}
+ function openSignedIn(msg){openDlg(`<h2>Your Landspan account</h2><div class="acard"><b>${esc(s.username||'Player')}</b><div class="sub">${esc(s.email||'')}</div></div>
+  <div class="sub">Your streak, stats, badges and passport save to this account automatically. Sign in on any device to pick up where you left off.</div>
+  <div class="aact"><button class="ghost small" type="button" id="aOut">Sign out</button><button class="danger" type="button" id="aDel">Delete account</button></div><div class="amsg ${msg?'ok':''}" id="amsg" role="status">${msg?esc(msg):''}</div>`);
+  $('aOut').onclick=async()=>{lock(true);try{await push()}catch{}const t=s&&s.access_token;try{if(t)await req('/auth/v1/logout',{method:'POST',token:t})}catch{}
+   keep(null);store={stats:{played:0,streak:0,maxStreak:0,last:null,best:0,collected:{}},days:{}};save();location.reload()};
+  $('aDel').onclick=()=>{const b=$('aDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete for good';say('This deletes your account and the progress saved to it. Progress on this device stays.','bad');return}
+   lock(true);(async()=>{try{const t=await token();await req('/rest/v1/rpc/delete_my_account',{method:'POST',token:t,body:{}});keep(null);openDlg('<h2>Account deleted</h2><div class="sub">Your account and its saved progress are gone. You can keep playing on this device.</div>')}catch(err){lock(false);say(nice(err),'bad')}})()}}
+ // links from emails (confirm sign-up, reset password) come back with the session in the address
+ async function fromLink(){const h=new URLSearchParams(location.hash.slice(1));if(!h.get('access_token')&&!h.get('error'))return;
+  history.replaceState(null,'',location.pathname+location.search);
+  if(h.get('error')){openDlg(`<h2>That link didn\u2019t work</h2><div class="sub">${esc(h.get('error_description')||'It may have expired. Please try again.')}</div>`);return}
+  try{const u=await req('/auth/v1/user',{token:h.get('access_token')});keep(sess({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600,user:u}));
+   if(h.get('type')==='recovery'){openDlg(`<h2>Choose a new password</h2><form class="af" id="af">${field('aP','New password','password','autocomplete="new-password" minlength="8"')}<button class="btn" type="submit">Save password</button><div class="amsg" id="amsg"></div></form>`);
+    $('af').onsubmit=async e=>{e.preventDefault();const pw=$('aP').value;if(pw.length<8)return say('Passwords need at least 8 characters.','bad');lock(true);
+     try{await req('/auth/v1/user',{method:'PUT',token:s.access_token,body:{password:pw}});await sync();openSignedIn('Password changed. You\u2019re signed in.')}catch(err){lock(false);say(nice(err),'bad')}}}
+   else{await sync();openSignedIn('Email confirmed. You\u2019re signed in.')}}catch(e){}}
+ $('acct').onclick=()=>open();
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&pushT)push().catch(()=>{})});
+ draw();fromLink();if(s)sync();
+ return{open,get user(){return s},queue(){if(!s)return;clearTimeout(pushT);pushT=setTimeout(()=>push().catch(()=>{}),1500)},merge}})();
+window.__acct=ACCT;
 async function loadLive(){
  try{
   if(SB&&SB.url&&SB.key){db=sbDb();try{uid=localStorage.getItem('sqmi-uid')}catch{}
