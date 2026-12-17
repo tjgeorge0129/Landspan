@@ -1843,13 +1843,13 @@ async function loadLive(){
 
 // ---------- boot
 function boot(){
- if(!LAUNCH){showCountry(0);trailMode(true);$('bub').classList.add('off');show('vStart');$('go').classList.add('hide');$('prac').classList.add('hide');const mb=$('mock');mb.classList.remove('ghost');mb.classList.add('btn');$('sDate').textContent='Not live yet: test runs only. Nothing is saved as a real day.';renderAtlas();$('meta').textContent=`Not live yet · test runs only · ${AHEAD.length} days of questions ready`;mockLabel();return}
+ if(!LAUNCH){showCountry(0);trailMode(true);$('bub').classList.add('off');show('vStart');$('go').classList.add('hide');$('prac').classList.add('hide');const mb=$('mock');mb.classList.remove('ghost');mb.classList.add('btn');renderAtlas();mockLabel();return}
  const d=store.days[TODAY];
  if(d&&d.done){G={day:TODAY,practice:false,qs:d.qs,i:5,res:d.res,modes:d.modes||{},bonus:d.bonus||0};renderDone()}
  else if(d&&d.res&&d.res.some(Boolean)||d&&d.deadline){G={day:TODAY,practice:false,qs:d.qs,i:d.i||0,res:d.res,deadline:d.deadline||0,modes:d.modes||{}};showCountry(totalOf(G));ask()}
  else{showCountry(0);trailMode(true);$('bub').classList.add('off');show('vStart')}
  renderAtlas();
- $('meta').textContent=LAUNCH?(DAYNO>=0?`Day ${DAYNO+1} · ${LEFT} days of new questions after today`:'Opens soon'):`Not live yet · test runs only · ${AHEAD.length} days of questions ready`;
+ $('meta').textContent=LAUNCH?(DAYNO>=0?`Day ${DAYNO+1}`:'Opens soon'):'Daily geography trivia';
  $('prac').classList.toggle('hide',PAST.length<5);mockLabel();
  if(!DAYS[DAYNO]&&!(d&&d.done)){$('go').disabled=true;$('go').textContent=DAYNO<0?'Starts on launch day':'No new questions today';}
 }
