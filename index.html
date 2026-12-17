@@ -51,6 +51,11 @@ header{position:relative;display:flex;flex-direction:column;align-items:center;t
 body.playing .logo{padding-top:0}body.playing .isle{width:min(170px,44vw)}body.playing .ldots{display:none}
 @media (prefers-reduced-motion:reduce){.isle,.coast,.logo .pin,.ldots i{animation:none}}
 header .meta{color:var(--mute);font-size:14px}
+header .meta:empty{display:none}
+.tagl{display:flex;align-items:center;gap:12px;margin:10px 0 0;font:700 15px/1 Outfit,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--land)}
+.tagl::before,.tagl::after{content:"";width:clamp(24px,8vw,56px);border-top:2px dotted rgba(246,227,180,.6)}
+.summ{margin:4px 0 0;color:var(--mute);font-size:14px;text-wrap:balance}.summ span{white-space:nowrap}
+body.playing .tagl,body.playing .summ{display:none}
 .sndb{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25)}
 .sndb.off{opacity:.6}
 .stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);margin-top:16px;align-items:start}
@@ -345,7 +350,7 @@ dialog#dlg::backdrop{background:rgba(3,20,28,.65)}
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="wrap">
-<header><div class="hl"><button type="button" class="sndb" id="snd" aria-pressed="true" aria-label="Sound on (tap to mute)"></button><button type="button" class="acctb hide" id="acct">Sign in</button></div><h1 class="logo"><svg class="isle" viewBox="0 0 340 130" role="img" aria-label="Landspan"><path fill="#f6e3b4" d="M22 70c-8-14 4-30 22-33 10-2 14-14 30-16 14-2 20 8 34 5 16-4 22-16 44-15 18 1 22 12 38 11 14-1 22-10 40-6 20 4 22 18 38 20 18 2 34 6 38 22 4 15-8 22-6 34 2 12-10 22-30 21-16-1-22 8-40 8-18 0-24-9-42-7-20 2-26 12-46 10-18-2-22-11-38-10-16 1-26 7-40 1-14-6-12-16-26-20-12-4-24-12-16-25z"/><path class="coast" fill="none" stroke="#f6e3b4" stroke-width="2" stroke-dasharray="3 5" opacity=".55" d="M12 74c-8-18 8-40 34-44 12-2 18-16 36-18 16-2 22 8 36 4 18-5 24-17 46-16 20 1 24 12 40 11 16-1 24-11 44-7 22 4 24 18 40 21 22 4 38 10 42 28 4 18-8 26-6 38"/><text x="170" y="86" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="800" font-size="50" fill="#10222c" letter-spacing="-1">Landspan</text><g transform="translate(271 30)"><g class="pin"><path fill="#ff6b4a" d="M15 0C7 0 1 6 1 14c0 10 14 24 14 24s14-14 14-24C29 6 23 0 15 0z"/><circle cx="15" cy="14" r="5" fill="#fff"/></g></g></svg><span class="ldots" aria-hidden="true"><i style="--s:8px;background:var(--C);animation-delay:0.50s,2.40s"></i><i style="--s:12px;background:var(--U);animation-delay:0.62s,2.55s"></i><i style="--s:17px;background:var(--R);animation-delay:0.74s,2.70s"></i><i style="--s:23px;background:var(--E);animation-delay:0.86s,2.85s"></i><i style="--s:30px;background:var(--L);animation-delay:0.98s,3.00s"></i></span></h1><div class="meta" id="meta">Daily geography trivia</div></header>
+<header><div class="hl"><button type="button" class="sndb" id="snd" aria-pressed="true" aria-label="Sound on (tap to mute)"></button><button type="button" class="acctb hide" id="acct">Sign in</button></div><h1 class="logo"><svg class="isle" viewBox="0 0 340 130" role="img" aria-label="Landspan"><path fill="#f6e3b4" d="M22 70c-8-14 4-30 22-33 10-2 14-14 30-16 14-2 20 8 34 5 16-4 22-16 44-15 18 1 22 12 38 11 14-1 22-10 40-6 20 4 22 18 38 20 18 2 34 6 38 22 4 15-8 22-6 34 2 12-10 22-30 21-16-1-22 8-40 8-18 0-24-9-42-7-20 2-26 12-46 10-18-2-22-11-38-10-16 1-26 7-40 1-14-6-12-16-26-20-12-4-24-12-16-25z"/><path class="coast" fill="none" stroke="#f6e3b4" stroke-width="2" stroke-dasharray="3 5" opacity=".55" d="M12 74c-8-18 8-40 34-44 12-2 18-16 36-18 16-2 22 8 36 4 18-5 24-17 46-16 20 1 24 12 40 11 16-1 24-11 44-7 22 4 24 18 40 21 22 4 38 10 42 28 4 18-8 26-6 38"/><text x="170" y="86" text-anchor="middle" font-family="Outfit, sans-serif" font-weight="800" font-size="50" fill="#10222c" letter-spacing="-1">Landspan</text><g transform="translate(271 30)"><g class="pin"><path fill="#ff6b4a" d="M15 0C7 0 1 6 1 14c0 10 14 24 14 24s14-14 14-24C29 6 23 0 15 0z"/><circle cx="15" cy="14" r="5" fill="#fff"/></g></g></svg><span class="ldots" aria-hidden="true"><i style="--s:8px;background:var(--C);animation-delay:0.50s,2.40s"></i><i style="--s:12px;background:var(--U);animation-delay:0.62s,2.55s"></i><i style="--s:17px;background:var(--R);animation-delay:0.74s,2.70s"></i><i style="--s:23px;background:var(--E);animation-delay:0.86s,2.85s"></i><i style="--s:30px;background:var(--L);animation-delay:0.98s,3.00s"></i></span></h1><p class="tagl">The Daily Expansion</p><p class="summ"><span>5 questions ·</span> <span>45 seconds each ·</span> <span>rarer answers win more land</span></p><div class="meta" id="meta"></div></header>
 <div class="stage">
  <div class="map" id="map">
   <svg viewBox="0 0 200 200" aria-hidden="true"><g class="grat" id="grat"></g><g transform="translate(20 2) scale(.8)"><path id="shape" d=""></path></g></svg>
@@ -1860,7 +1865,7 @@ function boot(){
  else if(d&&d.res&&d.res.some(Boolean)||d&&d.deadline){G={day:TODAY,practice:false,qs:d.qs,i:d.i||0,res:d.res,deadline:d.deadline||0,modes:d.modes||{}};showCountry(totalOf(G));ask()}
  else{showCountry(0);trailMode(true);$('bub').classList.add('off');show('vStart')}
  renderAtlas();
- $('meta').textContent=LAUNCH?(DAYNO>=0?`Day ${DAYNO+1}`:'Opens soon'):'Daily geography trivia';
+ $('meta').textContent=LAUNCH?(DAYNO>=0?`Day ${DAYNO+1}`:'Opens soon'):'';
  $('prac').classList.toggle('hide',PAST.length<5);mockLabel();
  if(!DAYS[DAYNO]&&!(d&&d.done)){$('go').disabled=true;$('go').textContent=DAYNO<0?'Starts on launch day':'No new questions today';}
 }
