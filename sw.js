@@ -1,5 +1,5 @@
 // Landspan offline support. The page itself is network-first (so updates show at once), everything else cache-first.
-const V='landspan-4f6c24f99f',CORE=['./','index.html','manifest.webmanifest?v=2a3a9b26','icon-192.png?v=2a3a9b26','icon-512.png?v=2a3a9b26','apple-touch-icon.png?v=2a3a9b26','favicon.png?v=2a3a9b26'];
+const V='landspan-828678e65c',CORE=['./','index.html','manifest.webmanifest?v=2a3a9b26','icon-192.png?v=2a3a9b26','icon-512.png?v=2a3a9b26','apple-touch-icon.png?v=2a3a9b26','favicon.png?v=2a3a9b26'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);
