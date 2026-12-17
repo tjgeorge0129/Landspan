@@ -132,6 +132,8 @@ form{display:flex;gap:8px}
 .af label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--cmute)}
 .af input{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--cink)}
 .af .btn{width:100%}
+.af .pw{position:relative;display:block}.af .pw input{width:100%;padding-right:72px}
+.af .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:32px;padding:0 10px;border-radius:8px;background:var(--line);color:var(--cink);font-size:13px;font-weight:700;border:0}
 .atabs{display:flex;gap:6px;margin:4px 0 6px}
 .atabs button{flex:1;min-height:38px;border-radius:99px;background:var(--line);color:var(--cink);font-weight:700;border:0}
 .atabs button.on{background:var(--cink);color:var(--card)}
@@ -1752,7 +1754,11 @@ const ACCT=(()=>{if(!SB||!SB.url||!SB.key)return null;
  // ---- header button and dialog
  function draw(){const b=$('acct');b.classList.remove('hide');b.classList.toggle('in',!!s);b.textContent=s?(s.username||'Account'):'Sign in';
   b.setAttribute('aria-label',s?`Account: ${s.username}`:'Sign in or create an account');const c=$('saveCta');if(c)c.classList.toggle('hide',!!s)}
- const field=(id,label,type,extra='')=>`<label>${label}<input id="${id}" type="${type}" ${extra}></label>`;
+ const field=(id,label,type,extra='')=>type==='password'
+  ?`<label>${label}<span class="pw"><input id="${id}" type="password" ${extra}><button type="button" class="eye" data-eye="${id}" aria-label="Show password" aria-pressed="false">Show</button></span></label>`
+  :`<label>${label}<input id="${id}" type="${type}" ${extra}></label>`;
+ // show/hide buttons on password fields
+ $('dlgb').addEventListener('click',e=>{const b=e.target.closest('[data-eye]');if(!b)return;const i=$(b.dataset.eye),show=i.type==='password';i.type=show?'text':'password';b.textContent=show?'Hide':'Show';b.setAttribute('aria-pressed',String(show));b.setAttribute('aria-label',show?'Hide password':'Show password')});
  const say=(m,cls='')=>{const el=$('amsg');if(el){el.textContent=m;el.className='amsg '+cls}};
  const lock=on=>{busy=on;$('dlgb').querySelectorAll('button,input').forEach(x=>x.disabled=on)};
  const nice=e=>{const m=String(e.message||e);
@@ -1768,13 +1774,14 @@ const ACCT=(()=>{if(!SB||!SB.url||!SB.key)return null;
   openDlg(`<h2>Your Landspan account</h2><div class="sub">Save your streak, stats, badges and passport, and play on any device. You can always play without one.</div>
   <div class="atabs" role="tablist"><button type="button" data-tab="up" class="${tab!=='in'?'on':''}">Create account</button><button type="button" data-tab="in" class="${tab==='in'?'on':''}">Sign in</button></div>
   <form class="af" id="af" novalidate>${tab==='in'?'':field('aU','Username','text','autocomplete="username" maxlength="20" placeholder="3\u201320 letters, numbers or _"')}
-  ${field('aE','Email','email','autocomplete="email" inputmode="email"')}${field('aP','Password','password',`autocomplete="${tab==='in'?'current-password':'new-password'}" minlength="8" placeholder="${tab==='in'?'':'At least 8 characters'}"`)}
+  ${field('aE','Email','email','autocomplete="email" inputmode="email"')}${field('aP','Password','password',`autocomplete="${tab==='in'?'current-password':'new-password'}" minlength="8" placeholder="${tab==='in'?'':'At least 8 characters'}"`)}${tab==='in'?'':field('aP2','Confirm password','password','autocomplete="new-password" minlength="8" placeholder="Type it again"')}
   <button class="btn" type="submit">${tab==='in'?'Sign in':'Create account'}</button>${tab==='in'?'<button type="button" class="alink" id="aForgot">Forgot password?</button>':''}<div class="amsg" id="amsg" role="status"></div></form>`);
   $('dlgb').querySelector('.atabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)open(b.dataset.tab)};
   $('af').onsubmit=async e=>{e.preventDefault();if(busy)return;const email=$('aE').value.trim(),pw=$('aP').value,un=tab==='in'?'':$('aU').value.trim();
    if(tab!=='in'&&!/^[A-Za-z0-9_]{3,20}$/.test(un))return say('Usernames are 3\u201320 letters, numbers or _.','bad');
    if(!/^\S+@\S+\.\S+$/.test(email))return say('Please enter your email.','bad');
    if(pw.length<(tab==='in'?1:8))return say(tab==='in'?'Please enter your password.':'Passwords need at least 8 characters.','bad');
+   if(tab!=='in'&&pw!==$('aP2').value)return say('The passwords don\u2019t match.','bad');
    lock(true);say(tab==='in'?'Signing in\u2026':'Creating your account\u2026');
    try{if(tab==='in'){const j=await req('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password:pw}});keep(sess(j));if(!s.username)try{const p=await req(`/rest/v1/profiles?id=eq.${s.id}&select=username`,{token:s.access_token});if(p[0])keep({...s,username:p[0].username})}catch{}}
     else{const free=await req('/rest/v1/rpc/username_available',{method:'POST',body:{name:un}});if(free===false){lock(false);return say('That username is taken. Try another.','bad')}
@@ -1798,8 +1805,8 @@ const ACCT=(()=>{if(!SB||!SB.url||!SB.key)return null;
   history.replaceState(null,'',location.pathname+location.search);
   if(h.get('error')){openDlg(`<h2>That link didn\u2019t work</h2><div class="sub">${esc(h.get('error_description')||'It may have expired. Please try again.')}</div>`);return}
   try{const u=await req('/auth/v1/user',{token:h.get('access_token')});keep(sess({access_token:h.get('access_token'),refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600,user:u}));
-   if(h.get('type')==='recovery'){openDlg(`<h2>Choose a new password</h2><form class="af" id="af">${field('aP','New password','password','autocomplete="new-password" minlength="8"')}<button class="btn" type="submit">Save password</button><div class="amsg" id="amsg"></div></form>`);
-    $('af').onsubmit=async e=>{e.preventDefault();const pw=$('aP').value;if(pw.length<8)return say('Passwords need at least 8 characters.','bad');lock(true);
+   if(h.get('type')==='recovery'){openDlg(`<h2>Choose a new password</h2><form class="af" id="af">${field('aP','New password','password','autocomplete="new-password" minlength="8" placeholder="At least 8 characters"')}${field('aP2','Confirm new password','password','autocomplete="new-password" minlength="8" placeholder="Type it again"')}<button class="btn" type="submit">Save password</button><div class="amsg" id="amsg"></div></form>`);
+    $('af').onsubmit=async e=>{e.preventDefault();const pw=$('aP').value;if(pw.length<8)return say('Passwords need at least 8 characters.','bad');if(pw!==$('aP2').value)return say('The passwords don\u2019t match.','bad');lock(true);
      try{await req('/auth/v1/user',{method:'PUT',token:s.access_token,body:{password:pw}});await sync();openSignedIn('Password changed. You\u2019re signed in.')}catch(err){lock(false);say(nice(err),'bad')}}}
    else{await sync();openSignedIn('Email confirmed. You\u2019re signed in.')}}catch(e){}}
  $('acct').onclick=()=>open();
