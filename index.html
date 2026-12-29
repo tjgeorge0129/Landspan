@@ -325,12 +325,12 @@ dialog#dlg::backdrop{background:rgba(3,20,28,.65)}
 #tstops circle.on{fill:var(--land);stroke:#fff8e6}
 #tstops circle.pass{animation:spop .35s}
 @keyframes spop{50%{r:5.5}}
-#tlabs text{font:600 6.2px Inter,sans-serif;fill:rgba(255,255,255,.75)}
+#tlabs text{font:600 6.2px Inter,sans-serif;fill:rgba(255,255,255,.75);paint-order:stroke;stroke:rgba(7,37,51,.9);stroke-width:2px;stroke-linejoin:round}
 #tlabs text.on{fill:#fff}
 #bub rect{fill:rgba(7,37,51,.82);stroke:rgba(255,255,255,.35);stroke-width:.8}
 #bubp{fill:var(--land);stroke:#fff8e6;stroke-width:4;stroke-linejoin:round}
-#bub.pop #bubp{animation:bpop .28s cubic-bezier(.2,1.6,.4,1)}
-@keyframes bpop{from{transform:translate(-20px,-20px) scale(.1)}}
+#bubp{transform-box:view-box;transform-origin:100px 100px}#bub.pop #bubp{animation:bpop .28s cubic-bezier(.2,1.6,.4,1)}
+@keyframes bpop{from{transform:scale(.5)}to{transform:scale(1)}}
 #bub{transition:opacity .2s}#bub.off{opacity:0}
 #pin circle{fill:var(--acc);stroke:#fff;stroke-width:1.6}
 #pin .halo{fill:rgba(255,107,74,.25);stroke:none;animation:halo 1.4s ease-out infinite}
@@ -452,7 +452,7 @@ body.playing #chart{opacity:.5}
 <div class="stage">
  <div class="map" id="map">
   <svg viewBox="0 0 200 200" aria-hidden="true"><g class="grat" id="grat"></g><g transform="translate(20 2) scale(.8)"><path id="shape" d=""></path></g></svg>
-  <svg viewBox="6 12 188 140" id="trail" aria-hidden="true"><path id="tpath" d=""></path><path id="tdone" d=""></path><g id="tzones"></g><g id="tstops"></g><g id="tlabs"></g><g id="bub"><rect x="-23" y="-23" width="46" height="46" rx="10"></rect><path id="bubp" transform="translate(-20 -20) scale(.2)"></path></g><g id="pin"><circle class="halo" r="9"></circle><circle r="5.2"></circle></g></svg>
+  <svg viewBox="6 12 188 140" id="trail" aria-hidden="true"><path id="tpath" d=""></path><path id="tdone" d=""></path><g id="tzones"></g><g id="tstops"></g><g id="bub"><rect x="-23" y="-23" width="46" height="46" rx="10"></rect><g transform="translate(-20 -20) scale(.2)"><path id="bubp"></path></g></g><g id="tlabs"></g><g id="pin"><circle class="halo" r="9"></circle><circle r="5.2"></circle></g></svg>
   <div class="rung" id="rung">Starting Point</div>
   <div class="skiphint hide" id="skiph">Tap to skip</div>
   <div class="mfact hide" id="mfact"></div>
@@ -1511,7 +1511,7 @@ const TR=(()=>{const rows=[136,110,84,58,32],xl=28,xr=172,R=13;let d=`M${xl} ${r
  return{L,pts,lab}})();
 function trailAt(k,len){const len_=len!=null?len:TR.L*k/(LADDER.length-1);$('tdone').style.strokeDashoffset=TR.L-len_;
  const p=$('tpath').getPointAtLength(len_);$('pin').setAttribute('transform',`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`);
- {const bx=p.x<100?Math.min(175,p.x+50):Math.max(25,p.x-50),by=Math.max(25,Math.min(150,p.y-28));$('bub').setAttribute('transform',`translate(${bx.toFixed(1)} ${by.toFixed(1)})`)}
+ {const bx=p.x<100?Math.min(169,p.x+52):Math.max(31,p.x-52),by=Math.max(37,Math.min(127,p.y-28));$('bub').setAttribute('transform',`translate(${bx.toFixed(1)} ${by.toFixed(1)})`)}
  $('tstops').querySelectorAll('circle').forEach((c,i)=>c.classList.toggle('on',i<=k))}
 function trailLabels(k){const ids=new Set([k]);if(k>=3)ids.add(0);if(k<=LADDER.length-4)ids.add(LADDER.length-1);
  $('tlabs').innerHTML=[...ids].sort((a,b)=>a-b).map(TR.lab).join('');$('tlabs').querySelectorAll('text').forEach(t=>t.classList.toggle('on',+t.dataset.i===k));
