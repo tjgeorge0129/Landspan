@@ -24,7 +24,7 @@
 --acc:#ff6b4a;--C:#c9d3d8;--U:#3ddc97;--R:#4cc9f0;--E:#b794ff;--L:#ffc233}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%}html{overflow-x:clip}
 body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.num{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
 button,input{font:inherit}
@@ -418,9 +418,9 @@ body.playing #chart{opacity:.5}
 .map .rung{background:rgba(7,37,51,.72);border-radius:99px;padding:2px 10px;top:10px;left:12px;color:#fff;font-size:13px;max-width:calc(100% - 24px)}
 .map .mfact{top:42px}
 .map .lab{flex-wrap:nowrap}.map .lab>div:first-child{min-width:0;overflow-wrap:anywhere}.map .tot{flex:none}
-.map svg#trail{inset:38px 6px 64px;width:auto;height:calc(100% - 102px);overflow:visible}
+.map svg#trail{inset:38px 6px 64px;width:calc(100% - 12px);height:calc(100% - 102px);overflow:visible}
 @media(max-width:760px){body.playing .map .cap{display:none}}
-.lcard.found .lyou{padding-top:20px}
+.lcard.found .lyou{padding-top:20px}.lcard.found .lband{padding-bottom:20px}
 #shareMsg:empty{min-height:0;margin:0}
 .dlgc .tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.dlgc .tiers>div{font-size:13px;overflow-wrap:anywhere}
 @media(max-width:760px){body.playing #acct{display:none}}
@@ -430,6 +430,11 @@ body.playing #chart{opacity:.5}
  #sub{padding:0 14px}#ans{min-width:0;font-size:17px}
  .dlgc .tiers{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+/* Narrow phones: chart labels, legendary cards, map caption and trail pills */
+@media(max-width:480px){.climbl{gap:2px;font-size:clamp(9px,2.8vw,12px)}.map .cap{white-space:nowrap}}
+@media(max-width:400px){.lcard .lmap{flex-basis:92px;width:92px;height:46px}.lcard .ln{font-size:20px;overflow-wrap:anywhere}}
+@media(max-width:350px){.lcard .lmap{flex-basis:76px;width:76px;height:38px}.lcard .ln{font-size:18px}.map .cap{font-size:12px;letter-spacing:0}
+ .map.trailon .rung{font-size:11px;padding:3px 8px;left:8px}.map .skiphint{right:8px;font-size:11px;padding:2px 8px}}
 @media(max-width:899px){body.playing #chart .chrose{display:none}#ship{width:42px;height:42px}}
 </style>
 </head>
@@ -1628,7 +1633,7 @@ function clearFx(){const m=$('map');m.classList.remove('gold');m.querySelectorAl
 const views=['vStart','vPlay','vDone'];
 const show=v=>{views.forEach(x=>$(x).classList.toggle('hide',x!==v));document.body.classList.toggle('home',v==='vStart')};
 $('howb').addEventListener('click',()=>openDlg(`<h2>How to Play</h2><div class="sub">A daily geography game. Five questions, 45 seconds each. Guess as often as you like until you're right. Everyone starts as Vatican City. Rarer answers win more land, and the rarest answer on all five makes you Russia.</div><div class="tiers">${['C','U','R','E','L'].map(t=>`<div class="t${t}"><b>${TIERS[t][0]}</b>+${rungs(TIERS[t][1])} pts</div>`).join('')}</div>`));
-$('modeb').addEventListener('click',()=>{const m=$('modes'),o=m.hidden;m.hidden=!o;$('modeb').setAttribute('aria-expanded',o)});
+$('modeb').addEventListener('click',()=>{const m=$('modes'),o=m.hidden;m.hidden=!o;$('modeb').setAttribute('aria-expanded',o);if(o)m.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})});
 // Menu drawer behind the three-bar button: a list of sections, each opens on its own
 const MI={atlas:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',voyage:'<path d="M3 17l2 3h14l2-3zM12 3v12M12 4l6 8h-6"/>',past:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',flags:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',finds:'<path d="M12 2l2.9 6.3 6.6.7-5 4.5 1.4 6.5L12 16.8 6.1 20l1.4-6.5-5-4.5 6.6-.7z"/>',how:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',rules:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>'};
 function menuHTML(){const s=store.stats,fl=BADGES.filter(b=>s.maxStreak>=b[0]).length,nf=(s.finds||[]).length,nc=Object.keys(s.collected||{}).length;
