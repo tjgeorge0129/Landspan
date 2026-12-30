@@ -2574,14 +2574,15 @@ $('rfs').addEventListener('click',e=>{const b=e.target.closest('.rfmore');if(!b)
 // project URL and its public "publishable" key, and sbDb() offers the same few calls over Supabase's REST API.
 const SB={"url": "https://rlztsexhfxhczhkjxlqa.supabase.co", "key": "sb_publishable_vNYietadPJm5PPCbFIqhBA_em-Fp_q6"};
 function sbDb(){const base=SB.url.replace(/\/+$/,'')+'/rest/v1/',H={apikey:SB.key,'Content-Type':'application/json',...(SB.key.startsWith('eyJ')?{Authorization:'Bearer '+SB.key}:{})}; // new sb_publishable_ keys go only in apikey
- const doc=r=>({id:r.uid,exists:true,data:()=>({d:r.d,q:r.q,a:r.a,f:r.f})}),none={exists:false,data:()=>null};
- const call=async(p,o={})=>{const r=await fetch(base+p,{...o,headers:{...H,...(o.headers||{})}});if(!r.ok)throw new Error('db '+r.status);return o.method?null:r.json()};
+ // ids are private: the database never sends them back, it only marks this player's own row (see plays-1-functions.sql)
+ const doc=r=>({id:r.me?uid:null,exists:true,data:()=>({q:r.q,a:r.a,f:r.f})}),none={exists:false,data:()=>null};
+ const send=(p,b,o={})=>fetch(base+p,{method:'POST',headers:{...H,...o},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error('db '+r.status);return r});
  return{
   doc(path){const[col,id]=path.split('/');return{
-   async get(){if(col!=='plays')return none;const j=await call(`plays?uid=eq.${encodeURIComponent(id)}&d=eq.${encodeURIComponent(TODAY)}&select=*`);return j[0]?doc(j[0]):none},
-   async set(v){if(col!=='plays')return;await call('plays?on_conflict=uid,d',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({uid:id,d:v.d,q:v.q,a:v.a,f:v.f?1:0})})}}},
-  collection(col){return{where(f,op,val){return{async get(){const j=await call(`${col}?${f}=eq.${encodeURIComponent(val)}&select=uid,d,q,a,f&limit=10000`);return{docs:j.map(doc)}}}}}},
-  async dispute(it){await call('disputes',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({uid,d:it.d,qid:it.qid,question:it.q,answer:it.ans,why:it.why,you:it.you})})}}}
+   async get(){return none},
+   async set(v){if(col!=='plays')return;await send('rpc/save_play',{p_uid:id,p_d:v.d,p_q:v.q,p_a:v.a,p_f:v.f?1:0})}}},
+  collection(){return{where(f,op,val){return{async get(){const j=await(await send('rpc/day_plays',{p_d:val,p_uid:uid})).json();return{docs:j.map(doc)}}}}}},
+  async dispute(it){await send('disputes',{uid,d:it.d,qid:it.qid,question:it.q,answer:it.ans,why:it.why,you:it.you},{Prefer:'return=minimal'})}}}
 let db=null,uid=null,wq=Promise.resolve();
 function pushAnswer(i,qid,name){
  if(!db||!uid)return;
