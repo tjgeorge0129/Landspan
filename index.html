@@ -400,6 +400,19 @@ body.playing{overflow:hidden}
 #hit.lit.tC .fname{background:var(--C)}#hit.lit.tU .fname{background:var(--U)}#hit.lit.tR .fname{background:var(--R)}#hit.lit.tE .fname{background:var(--E)}#hit.lit.tL .fname{background:var(--L)}
 .ftier{display:block;margin-top:14px;font:800 22px Outfit,sans-serif;opacity:0;text-shadow:0 0 8px #0f5d78,0 0 8px #0f5d78}
 #hit.lit .ftier{opacity:1;animation:fpop .38s .1s cubic-bezier(.2,1.5,.4,1) backwards}
+.fslot{display:block;position:relative}
+.wheel{position:absolute;left:50%;top:-2px;width:min(340px,calc(100vw - 32px));height:50px;margin-left:calc(min(340px,100vw - 32px)/-2);opacity:0;animation:wheelin .25s .12s forwards;pointer-events:none}
+.wheel .win{position:absolute;inset:4px 0;border-radius:14px;overflow:hidden;background:#083a4f;box-shadow:0 0 0 3px #fff,0 6px 0 3px rgba(4,32,45,.35)}
+.wheel .strip{position:absolute;left:50%;top:0;height:100%;display:flex;will-change:transform}
+.wheel .strip i{flex:none;width:112px;height:100%;display:flex;align-items:center;justify-content:center;font:800 17px Outfit,sans-serif;color:#12212b;box-shadow:inset -2px 0 0 rgba(8,58,79,.35)}
+.wheel .win:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,58,79,.75),rgba(8,58,79,0) 32%,rgba(8,58,79,0) 68%,rgba(8,58,79,.75))}
+.wheel .ptr{position:absolute;left:50%;top:-6px;width:22px;height:18px;margin-left:-11px;background:#ff6b4a;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;z-index:2}
+#hit.lit .wheel{animation:wheelout .22s forwards}
+@keyframes wheelin{from{opacity:0}to{opacity:1}}
+@keyframes wheelout{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.12)}}
+@media(min-width:900px) and (min-height:640px){.wheel{width:480px;margin-left:-240px;height:66px}.wheel .strip i{width:158px;font-size:23px}.wheel .ptr{width:28px;height:22px;margin-left:-14px;top:-7px}.fans .fname{font-size:42px;padding:9px 28px}.fans .ftier{font-size:27px}.fans .fwhy{font-size:18px;max-width:540px}}
+@media(max-height:480px) and (min-width:560px){#hit.sizes .fend{left:4vw!important;right:auto!important;top:15%!important;width:26vw;transform:none!important;margin:0}#hit.sizes .fend .fsq span{font-size:34px}#hit.sizes .fans{left:auto;right:3vw;transform:none;top:18%;max-width:24vw}#hit.sizes .fans .fname{font-size:22px;padding:6px 14px}}
+@media(max-width:350px),(min-width:761px) and (max-width:960px){.map .sg{transform:translate(31px,5px) scale(.69)}}
 .fwhy{max-width:440px;margin:12px auto 0;font:400 16px/1.42 Inter,sans-serif;opacity:0;transition:opacity .3s;background:rgba(8,58,79,.88);border-radius:14px;padding:10px 14px;box-sizing:border-box}
 #hit.ready .fwhy{opacity:1}
 #vPlay .nextq{position:absolute;left:50%;transform:translateX(-50%);bottom:max(24px,calc(env(safe-area-inset-bottom) + 14px));width:min(420px,calc(100vw - 40px));margin:0;min-height:56px;font:700 19px Outfit,sans-serif;border-radius:15px;pointer-events:auto;animation:fup .28s ease-out}
@@ -520,7 +533,7 @@ body.playing #chart{opacity:.5}
 </div>
 <div class="stage">
  <div class="map" id="map">
-  <svg viewBox="0 0 200 200" aria-hidden="true"><g class="grat" id="grat"></g><g transform="translate(20 2) scale(.8)"><path id="shape" d=""></path></g></svg>
+  <svg viewBox="0 0 200 200" aria-hidden="true"><g class="grat" id="grat"></g><g class="sg" transform="translate(20 2) scale(.8)"><path id="shape" d=""></path></g></svg>
   <svg viewBox="6 12 188 140" id="trail" aria-hidden="true"><path id="tpath" d=""></path><path id="tdone" d=""></path><g id="tzones"></g><g id="tstops"></g><g id="bub"><rect x="-23" y="-23" width="46" height="46" rx="10"></rect><g transform="translate(-20 -20) scale(.2)"><path id="bubp"></path></g></g><g id="tlabs"></g><g id="pin"><circle class="halo" r="9"></circle><circle r="5.2"></circle></g></svg>
   <div class="rung" id="rung">Starting Point</div>
   <div class="skiphint hide" id="skiph">Tap to skip</div>
@@ -546,7 +559,7 @@ body.playing #chart{opacity:.5}
    <div class="sec" id="legh">Today's Legendaries</div>
    <ul class="res" id="res"></ul>
    <div class="note" id="next"></div>
-   <button type="button" class="savecta hide" id="saveCta">Save Your Streak and Stats to an Account ▸</button>
+   <button type="button" class="savecta hide" id="saveCta">Save Your Streak and Stats to an Account&nbsp;▸</button>
   </div>
  </div>
 </div>
@@ -1810,7 +1823,7 @@ const FM=(()=>{const cv=$('fmap'),box=$('vPlay');let x=cv.getContext('2d'),W=0,H
  const px=()=>x.setTransform(D,0,0,D,0,0);
  const ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
  // the close-up fades in over the world map as the camera gets near
- const closeness=()=>hl&&hl.near?Math.max(0,Math.min(1,Math.log(hl.near.view/cam.w*7)/Math.log(3))):0;
+ const closeness=()=>hl&&hl.near?Math.max(0,Math.min(1,Math.log(hl.near.view/cam.w*14)/Math.log(3))):0;
  function land(c){const b=base(),a=closeness(),n=hl&&hl.near;px();x.fillStyle=c.sea;x.fillRect(0,0,W,H);
   if(a<1||W/(n.s*b.k)>3390){const k=pen(b),x0=-b.ox/k,x1=(W-b.ox)/k,y0=-b.oy/k,y1=(H-b.oy)/k;x.lineJoin='round';x.strokeStyle=c.line;x.lineWidth=Math.min(.9/k,.6);
    for(const p of pieces()){if(p.x1<x0||p.x0>x1||p.y1<y0||p.y0>y1)continue;x.fillStyle=hl&&p.n===hl.host?c.host:c.land;x.fill(p.p,'evenodd');x.stroke(p.p)}}
@@ -1873,6 +1886,9 @@ const FM=(()=>{const cv=$('fmap'),box=$('vPlay');let x=cv.getContext('2d'),W=0,H
   let t0=null;const f=n=>{if(t0==null)t0=n;const t=Math.min(1,(n-t0)/ms),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;cam=t<1?{...P(e),f:a.f+(v.f-a.f)*e}:{...v};draw();if(t<1)raf=requestAnimationFrame(f);else{moving=false;if(done)done()}};raf=requestAnimationFrame(f)}
  // resting view behind the question: the whole map, centred in the gap between the question and the answer box
  function rest(ms){size();const q=$('fq').getBoundingClientRect(),b=$('fbar').getBoundingClientRect(),o=box.getBoundingClientRect().top,f=(q.bottom+Math.max(q.bottom+60,b.top))/2-o,us=set==='us',fit=Math.min(W,Math.max(1.5*H*.62,W*.6));to({x:us?500:490,y:us?300:215,w:(us?1040:860)*W/fit,f},ms)}
+ // also fit nearby smaller pieces (Oecusse, Musandam, Bornholm), biggest first, unless the picture would shrink too much
+ function roundUp(ps,m,l,S){const bx=q=>[Math.min(...q.map(p=>p.x0)),Math.min(...q.map(p=>p.y0)),Math.max(...q.map(p=>p.x1)),Math.max(...q.map(p=>p.y1))],k=b=>Math.min(S*.8/(b[2]-b[0]),H*.36/(b[3]-b[1]),W/(set==='us'?150:9)),o=bx(l),k0=k(o),D=Math.max(m.x1-m.x0,m.y1-m.y0),out=[...l];
+  for(const p of ps.filter(p=>!l.includes(p)&&p.ar>=m.ar*.004).sort((a,b)=>b.ar-a.ar))if(Math.hypot(Math.max(0,p.x0-o[2],o[0]-p.x1),Math.max(0,p.y0-o[3],o[1]-p.y1))<D*.8&&k0/k(bx([...out,p]))<1.6)out.push(p);return out}
  // where to fly for an answer: a shape to light up, or a dot when it's a city or too small to see
  function target(u,n){let host=null,dot=null,ps=[],nr=null;
   if(set==='us'&&u!=='s'){const c=placeOf(n);dot=c.us;host=c.st}
@@ -1880,10 +1896,10 @@ const FM=(()=>{const cv=$('fmap'),box=$('vPlay');let x=cv.getContext('2d'),W=0,H
   else if(u==='k'){dot=PLACES.caps[n]||null}
   else{ps=pieces().filter(p=>p.n===n);if(u==='c')nr=near(n);const e=u==='c'?WORLD.c[n]:PLACES.us.c[n];if(!ps.length&&e&&e.x!=null)dot=[e.x,e.y]}
   if(!ps.length&&!dot)return null;
-  const S=Math.min(W,620);let v;
-  if(nr){const k=Math.min(S*.76/(nr.w*nr.s),H*.34/(nr.h*nr.s));v={x:nr.x,y:nr.y,w:W/k};nr.view=v.w;if(!ps.length)dot=[nr.x,nr.y]}else
-  if(ps.length){const m=ps.reduce((a,p)=>p.ar>a.ar?p:a),cx=(m.x0+m.x1)/2,near=ps.filter(p=>p.ar>=m.ar*.22&&Math.abs((p.x0+p.x1)/2-cx)<150),x0=Math.min(...near.map(p=>p.x0)),x1=Math.max(...near.map(p=>p.x1)),y0=Math.min(...near.map(p=>p.y0)),y1=Math.max(...near.map(p=>p.y1));
-   const k=Math.min(S*.8/(x1-x0),H*.36/(y1-y0),W/(set==='us'?150:9));v={x:(x0+x1)/2,y:(y0+y1)/2,w:W/k};if(Math.max(x1-x0,y1-y0)*k<16)dot=[v.x,v.y]}
+  const S=Math.min(W,620),B=Math.min(W,900);let v;
+  if(nr){const k=Math.min(B*.76/(nr.w*nr.s),H*.34/(nr.h*nr.s));v={x:nr.x,y:nr.y,w:W/k};nr.view=v.w;if(!ps.length)dot=[nr.x,nr.y]}else
+  if(ps.length){const m=ps.reduce((a,p)=>p.ar>a.ar?p:a),cx=(m.x0+m.x1)/2,near=roundUp(ps,m,ps.filter(p=>p.ar>=m.ar*.22&&Math.abs((p.x0+p.x1)/2-cx)<150),B),x0=Math.min(...near.map(p=>p.x0)),x1=Math.max(...near.map(p=>p.x1)),y0=Math.min(...near.map(p=>p.y0)),y1=Math.max(...near.map(p=>p.y1));
+   const k=Math.min(B*.8/(x1-x0),H*.36/(y1-y0),W/(set==='us'?150:9));v={x:(x0+x1)/2,y:(y0+y1)/2,w:W/k};if(Math.max(x1-x0,y1-y0)*k<16)dot=[v.x,v.y]}
   else v={x:dot[0],y:dot[1],w:(set==='us'?260:u==='p'||u==='k'?95:60)*W/S};
   v.f=H*.35;return{v,hl:{n,host,dot,land:ps.length>0,near:nr,col:'#f5e3b5'}}}
  return{use(us){set=us?'us':'world';hl=null;fx=null;size()},rest,draw,size,get H(){return H},
@@ -1904,6 +1920,16 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fitView);visu
 addEventListener('resize',()=>{fitView();if(busy)FM.again()});$('ans').addEventListener('focus',()=>setTimeout(fitView,60));$('ans').addEventListener('blur',()=>setTimeout(fitView,60));
 $('sub').addEventListener('mousedown',e=>e.preventDefault()); // tapping Guess keeps the keyboard up, so the button never moves under the finger
 const FLY=1450; // flight; lighting up and the points take it to 2 seconds
+// The rarity wheel: spins while the map zooms in and stops on the tier you earned. It glides to the middle of the slice; for a Legendary it nearly stops at the end of Epic, then tips over the line.
+const WHEEL=true,SPIN=3200;
+function spinWheel(el,tier,done,live){const O=['C','U','R','E','L'],strip=el.querySelector('.strip'),ptr=el.querySelector('.ptr'),from=2+Math.floor(Math.random()*5),stop=20+O.indexOf(tier),
+  leg=tier==='L',end=leg?stop-.535:stop,TIP=leg?620:0,at=p=>{strip.style.transform=`translate3d(${(-(p+.5)*CW).toFixed(1)}px,0,0)`};
+ strip.innerHTML=Array.from({length:33},(_,i)=>`<i style="background:var(--${O[i%5]})">${TIERS[O[i%5]][0]}</i>`).join('');const CW=strip.firstChild.offsetWidth;at(from);
+ const t0=performance.now();let last=from,kick=0;
+ const f=n=>{if(!live()||!el.isConnected)return;const t=Math.max(0,n-t0),q=Math.min(1,t/SPIN),u=leg?Math.min(1,Math.max(0,(t-SPIN-200)/420)):0,p=from+(end-from)*(1-Math.pow(1-q,2.7))+.215*u*u*(3-2*u);at(p);
+  const c=Math.round(p);if(c!==last){last=c;kick=n;SFX.notch(c%5)}
+  const k=Math.max(0,1-(n-kick)/130);ptr.style.transform=`rotate(${(k*22).toFixed(1)}deg)`;
+  if(t<SPIN+TIP+120)requestAnimationFrame(f);else{ptr.style.transform='';done()}};requestAnimationFrame(f)}
 function tickPts(to){const el=$('fpts'),a=+el.textContent||0;if(RM||a===to){el.textContent=to;return}const t0=performance.now(),f=n=>{const t=Math.min(1,Math.max(0,(n-t0)/450));el.textContent=Math.round(a+(to-a)*t);if(t<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 
 // tier chip slot: flick through the tiers and stop on the one earned; points count up
@@ -1950,24 +1976,26 @@ const SFX=(()=>{const KEY='sqmi-sound';let muted=false;try{muted=localStorage.ge
  const api={
   get muted(){return muted},
   setMuted(m){muted=m;try{localStorage.setItem(KEY,m?'0':'1')}catch{}if(m&&ac)ac.suspend().catch(()=>{})},
-  click(){wood(1900,{peak:.05})},
+  click(){wood(1900,{peak:.26})},
   open(){bell(note(12),{peak:.035,len:.5,index:1.2})},
   start(){[0,2,4,5].forEach((n,i)=>marimba(note(n),{at:i*.11,peak:.11}));bell(note(10),{at:.44,peak:.05,len:1.6})},   // "Land-span" motif on marimba, bell on top
-  card(){wood(1300,{peak:.05});marimba(note(7),{at:.07,peak:.05,len:.3})},
-  submit(){wood(1600,{peak:.06})},
-  wrong(){pluck(note(1)*.5,{peak:.08,len:.25,bright:2});pluck(note(0)*.5*Math.pow(2,-1/12),{at:.11,peak:.08,len:.35,bright:2})}, // two dull, muted strings
+  card(){wood(1300,{peak:.12});marimba(note(7),{at:.07,peak:.06,len:.3})},
+  submit(){wood(1600,{peak:.3})},
+  wrong(){pluck(note(1),{peak:.13,len:.25,bright:3});pluck(note(0)*Math.pow(2,-1/12),{at:.11,peak:.13,len:.35,bright:3})}, // two dull, muted strings
   dym(){marimba(note(5),{peak:.07,len:.25});marimba(note(8),{at:.12,peak:.07,len:.35})},  // "hm?" lifting up
-  pip(k){const n=performance.now();if(n-lastPip<45)return;lastPip=n;marimba(note(k),{peak:.06,len:.18})}, // each stop on the trail is the next note up the scale
-  land(tier){const ch={C:[0],U:[0,4],R:[0,2,4],E:[0,2,4,7]}[tier]||[0];strum(ch.map(n=>n-5),.045,{peak:{C:.07,U:.08,R:.095,E:.11}[tier]||.07,len:.9+ch.length*.15})}, // bigger finds strum more strings
+  pip(k){const n=performance.now();if(n-lastPip<45)return;lastPip=n;marimba(note(k),{peak:.08,len:.18})}, // each stop on the trail is the next note up the scale
+  land(tier){const ch={C:[0],U:[0,4],R:[0,2,4],E:[0,2,4,7]}[tier]||[0];strum(ch.map(n=>n-5),.045,{peak:{C:.1,U:.085,R:.085,E:.085}[tier]||.1,len:.9+ch.length*.15});ch.forEach((n,i)=>marimba(note(n+5),{at:i*.045,peak:{C:.085,U:.045,R:.03,E:.025}[tier]||.085,len:.5}))}, // bigger finds strum more strings
   legendary(){strum([-5,-3,-1,0,2,3,4,5,7,9,10,12],.04,{peak:.065,len:1.3,bright:8});[10,12,14].forEach((n,i)=>bell(note(n),{at:.5+i*.12,peak:.05,len:2}))}, // harp sweep up two octaves, then bells
-  stamp(at=0){wood(700,{at,peak:.12});wood(520,{at:at+.06,peak:.1})},
-  tick(sec){wood(sec%2?2200:1650,{peak:.07+.01*(5-sec)})},                       // clock tick-tock, getting louder
-  timeup(){[4,2,0].forEach((n,i)=>marimba(note(n)*.5,{at:i*.14,peak:.09,len:.5}))},
+  stamp(at=0){wood(700,{at,peak:.17});wood(520,{at:at+.06,peak:.14})},
+  notch(i){const n=performance.now();if(n-lastPip<42)return;lastPip=n;wood([900,1050,1230,1450,1750][i],{peak:.17})}, // the rarity wheel passing a slice: higher for rarer
+  tick(sec){wood(sec%2?2200:1650,{peak:.2+.03*(5-sec)})},                       // clock tick-tock, getting louder
+  timeup(){[4,2,0].forEach((n,i)=>marimba(note(n),{at:i*.14,peak:.085,len:.5}))},
   bar(i,v){marimba(note(Math.round(v)*2),{peak:.06,len:.3})},
   finish(){strum([0,2,4,5,7],.07,{peak:.06,len:1.6,bright:5});bell(note(5),{at:.4,peak:.05,len:2.4});bell(note(9),{at:.5,peak:.04,len:2.4})}
  };
- const unlock=()=>{if(!muted)ctx();removeEventListener('pointerdown',unlock,true);removeEventListener('keydown',unlock,true)};
- addEventListener('pointerdown',unlock,true);addEventListener('keydown',unlock,true);
+ // phones only wake audio inside a tap, and put it to sleep after a call or app switch, so every tap checks it's awake
+ const wake=()=>{if(!muted)ctx()};['pointerdown','pointerup','touchend','click','keydown'].forEach(e=>addEventListener(e,wake,{capture:true,passive:true}));
+ for(const k of Object.keys(api)){const f=api[k];if(k==='muted'||k==='setMuted')continue;api[k]=(...a)=>{const c=ctx();if(!c)return;if(c.state==='running')return f.apply(api,a);const t0=performance.now();c.resume().then(()=>{if(performance.now()-t0<300&&c.state==='running')f.apply(api,a)}).catch(()=>{})}}
  document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else if(!muted)ac.resume().catch(()=>{})});
  return api})();
 {const b=$('snd');const SP_ON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',SP_OFF=SP_ON.replace(/<path d="M16[^>]*\/>/,'<path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>');
@@ -2054,14 +2082,14 @@ function take(q,r){const tst=$('toast');
  G.res[G.i]={name:r.e.n,tier,pts,fixed:r.fixed};
  tst.className='toast';tst.textContent='';
  const h=$('hit'),nm=r.e.n.replace(/ \(.*/,''),fr=$('ans').getBoundingClientRect();firsts(q,r.e.n,tier);
- h.className='t'+tier;h.innerHTML=`<div class="fans" style="--ty:${Math.round(fr.top)}px"><span class="fname">${esc(nm)}</span><span class="ftier">${TIERS[tier][0]} +${rungs(pts)}</span>${tier==='L'?`<div class="fwhy">${esc(describe(q,r.e.n))}</div>`:''}</div>${nextBtn()}`;
+ h.className='t'+tier;h.innerHTML=`<div class="fans" style="--ty:${Math.round(fr.top)}px"><span class="fname">${esc(nm)}</span><span class="fslot"><span class="ftier">${TIERS[tier][0]} +${rungs(pts)}</span>${WHEEL&&!RM?'<span class="wheel" aria-hidden="true"><span class="win"><span class="strip"></span></span><span class="ptr"></span></span>':''}</span>${tier==='L'?`<div class="fwhy">${esc(describe(q,r.e.n))}</div>`:''}</div>${nextBtn()}`;
  reveal();$('ans').blur();
  const a=h.querySelector('.fans'),/* on a short phone a long fun fact pushes the name and map up, clear of the button */std=FM.H*.58,end=Math.round(Math.max(FM.H*.3,Math.min(std,FM.H-96-a.offsetHeight)));a.style.setProperty('--ty',end+'px');
  if(!G.practice)pushAnswer(G.i,q.id,r.e.n);
  persist();
  const i=G.i,me=G,lit=()=>{if(G!==me||G.i!==i)return;h.classList.add('lit');FM.light(getComputedStyle(document.documentElement).getPropertyValue('--'+tier).trim());tickPts(rungs(totalOf(G)));$('dots').children[i].className=tier;
   const go=()=>{if(G===me&&G.i===i){h.classList.add('ready');armNext()}};if(tier==='L'){SFX.legendary();celebrate(go)}else{SFX.land(tier);setTimeout(go,RM?0:550)}};
- FM.fly(q.u,r.e.n,FLY,lit,end/std)}
+ if(WHEEL&&!RM){FM.fly(q.u,r.e.n,SPIN-150,null,end/std);spinWheel(h.querySelector('.wheel'),tier,lit,()=>G===me&&G.i===i)}else FM.fly(q.u,r.e.n,FLY,lit,end/std)}
 function celebrate(done){$('vPlay').dataset.fx='lift';FM.legend('lift',done)}
 // The end: only now does the total become a country. Fly there, then on to the results.
 // when each country in the row starts filling, and when the last one is full: quick at first, slower for the last three
@@ -2628,7 +2656,7 @@ function layout(){
 const lim=()=>wide?Math.min(H-180,(document.querySelector('.stage')?.getBoundingClientRect().bottom||0)+scrollY+260):Math.min(H-30,Math.max(...['.stage','.launch','.logo'].map(q=>{const e=document.querySelector(q),r=e&&e.getBoundingClientRect();return r&&r.height?r.bottom+scrollY+40:0})));
 function ok(px,py){if(px<14||px>W-14||py<14||py>lim())return false;
  if(rose&&rose.R&&Math.hypot(px-rose.x,py-rose.y)<rose.R*1.6)return false;
- const m=wide?16:6;for(const o of obs)if(px>o.l-m&&px<o.r+m&&py>o.t-m&&py<o.b+m)return false;
+ const m=wide?24:20;for(const o of obs)if(px>o.l-m&&px<o.r+m&&py>o.t-m&&py<o.b+m)return false;
  for(const p of coasts)for(let a=0;a<6.28;a+=.785)if(cx.isPointInPath(p,px+18*Math.cos(a),py+18*Math.sin(a)))return false;return true}
 function clear(x1,y1,x2,y2){const n=Math.ceil(Math.hypot(x2-x1,y2-y1)/6);for(let i=1;i<=n;i++)if(!ok(x1+(x2-x1)*i/n,y1+(y2-y1)*i/n))return false;return true}
 function spawn(){for(let k=0;k<900;k++){const a=14+Math.random()*(W-28),b=14+Math.random()*lim();if(ok(a,b)){x=a;y=b;live=true;SH.classList.add('on');pick();h=Math.atan2(ty-y,tx-x);draw();return}}live=false;SH.classList.remove('on')}
